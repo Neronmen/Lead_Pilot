@@ -140,6 +140,19 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...base, SMTP_HOST: 'localhost' }).SMTP_HOST).toBe('localhost');
   });
 
+  it('treats an empty AI key line as no key, but still refuses a too-short one', () => {
+    const env = validateEnv({
+      ...base,
+      GEMINI_API_KEY: '',
+      ANTHROPIC_API_KEY: '  ',
+      OPENAI_API_KEY: '',
+    });
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+    expect(() => validateEnv({ ...base, GEMINI_API_KEY: 'short' })).toThrow(/GEMINI_API_KEY/);
+  });
+
   it('refuses the dev-only secret in production', () => {
     const devSecret = validateEnv({ DATABASE_URL, NODE_ENV: 'development' }).JWT_ACCESS_SECRET;
     expect(() => validateEnv({ ...base, JWT_ACCESS_SECRET: devSecret })).toThrow(

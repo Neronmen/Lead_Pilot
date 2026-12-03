@@ -15,9 +15,9 @@ import { ConfigService } from '@nestjs/config';
 import { ActionsService } from '../actions/actions.service';
 import { AppModule } from '../app.module';
 import { configureApp } from '../app.setup';
-import { SAMPLE_LEADS } from '../ingest/sample-leads';
 import { PipelineService } from '../pipeline/pipeline.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { DEMO_LEADS } from './demo-leads';
 
 export const DEMO_EMAIL = 'demo@leadpilot-demo.com';
 export const DEMO_PASSWORD = 'demo-leadpilot-2026';
@@ -153,19 +153,17 @@ async function main(): Promise<void> {
   ];
   for (const rule of rules) await must('rule', call('/routing/rules', { token, body: rule }));
 
-  // 4. Leads arrive like real ones: over HTTP, with each source's key.
+  // 4. Leads arrive like real ones: over HTTP, with each source's key. One lead per person.
   let accepted = 0;
   let refused = 0;
-  for (let i = 0; i < 40; i += 1) {
-    const sample = SAMPLE_LEADS[i % SAMPLE_LEADS.length]!;
-    const [local, domain] = sample.payload.email!.split('@') as [string, string];
+  const daysAgoByEmail = new Map<string, number>();
+  for (const [i, demo] of DEMO_LEADS.entries()) {
     const source = sources[i % sources.length]!;
-    const response = await call(`/v1/ingest/${source.id}`, {
-      key: source.key,
-      body: { ...sample.payload, email: `${local}+${i}@${domain}` },
-    });
-    if (response.status < 300) accepted += 1;
-    else refused += 1;
+    const response = await call(`/v1/ingest/${source.id}`, { key: source.key, body: demo.payload });
+    if (response.status < 300) {
+      accepted += 1;
+      daysAgoByEmail.set(demo.payload.email!.toLowerCase(), demo.daysAgo);
+    } else refused += 1;
   }
   // A few that a real form would also send: a throwaway address (refused) and a repeat (merged).
   for (const bad of ['x@mailinator.com', 'y@guerrillamail.com', 'not-an-email']) {
@@ -188,7 +186,25 @@ async function main(): Promise<void> {
   for (const run of pending)
     await actions.execute({ workspaceId, runId: run.id }, false).catch(() => undefined);
 
-  // 6. A rep has already worked a few: two won, one a bad lead (real outcomes for the demo).
+  // 6. Spread the demo over the last three weeks, so the Overview has a history to show. Each lead
+  // moves back as a whole (arrival, rating, events, sends), so "time to first rating" stays true.
+  const dated = await prisma.lead.findMany({
+    where: { workspaceId },
+    select: { id: true, email: true },
+  });
+  for (const [n, row] of dated.entries()) {
+    const days = daysAgoByEmail.get((row.email ?? '').toLowerCase()) ?? 0;
+    // A spread of working hours on that day (the same every run), never in the future.
+    const seconds = days * 86_400 + ((n * 7_919) % 28_800) + (days === 0 ? 0 : 3_600);
+    if (seconds === 0) continue;
+    const shift = `${seconds} seconds`;
+    await prisma.$executeRaw`UPDATE "Lead" SET "createdAt" = "createdAt" - ${shift}::interval, "updatedAt" = "updatedAt" - ${shift}::interval WHERE "id" = ${row.id}::uuid`;
+    await prisma.$executeRaw`UPDATE "LeadEvent" SET "createdAt" = "createdAt" - ${shift}::interval WHERE "leadId" = ${row.id}::uuid`;
+    await prisma.$executeRaw`UPDATE "Score" SET "createdAt" = "createdAt" - ${shift}::interval WHERE "leadId" = ${row.id}::uuid`;
+    await prisma.$executeRaw`UPDATE "ActionRun" SET "createdAt" = "createdAt" - ${shift}::interval, "updatedAt" = "updatedAt" - ${shift}::interval WHERE "leadId" = ${row.id}::uuid`;
+  }
+
+  // 7. A rep has already worked a few: two won, one a bad lead (real outcomes for the demo).
   const hot = await prisma.lead.findMany({
     where: { workspaceId, tier: 'HOT' },
     select: { id: true },

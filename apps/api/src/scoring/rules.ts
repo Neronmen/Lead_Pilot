@@ -31,6 +31,38 @@ export const tierOf = (score: number): ScoreOutput['tier'] =>
 
 const SPAM_LOCAL = /^(test|asdf|qwerty|xxx|aaa+|none|noreply|no-reply)\d*$/i;
 
+/** Words of mass mail: prizes, crypto, link selling, instant loans. */
+const SPAM_WORDS =
+  /\b(bitcoin|crypto|backlinks?|casino|lottery|viagra|you have won|congratulations|click here|guaranteed (returns|results)|no credit check|page 1 of google|limited offer|bank details)\b|!!!/gi;
+
+/** A person who is ready to buy: asks for a price, a quote or a demo, or has a budget or a near date. */
+const STRONG_INTENT =
+  /\b(pric(e|es|ing)|quote|demo|budget|approved|book a|buy|purchase|contract|cost|go live|start within|this (quarter|month|week)|next week|asap)\b|báo giá|lịch demo|triển khai/i;
+
+/** A person who is only looking: no date, no need yet. */
+const WEAK_INTENT =
+  /\b(next year|may need|might|maybe|curious|learning how|send (me )?(information|info|a brochure)|brochure|just looking|for a report|thesis)\b|tài liệu|tìm hiểu/i;
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** "Agencies and resellers" -> agency, agencies, reseller, resellers ... matched as whole words. */
+function phrasePattern(phrase: string): RegExp[] {
+  return phrase
+    .toLowerCase()
+    .split(/,|\/|\band\b|\bor\b/)
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 3)
+    .map((part) => {
+      const stem = part.replace(/ies$/, 'y').replace(/(?<=[^s])s$/, '');
+      const plural = stem.endsWith('y') ? `${stem.slice(0, -1)}ies` : `${stem}s`;
+      const forms = [stem, plural, `${stem}es`].map(escapeRegExp).join('|');
+      return new RegExp(`\\b(${forms})\\b`, 'i');
+    });
+}
+
+const matches = (phrase: string, text: string) =>
+  text.includes(phrase.toLowerCase()) || phrasePattern(phrase).some((re) => re.test(text));
+
 /** All the text we have about the lead, lower-cased, for phrase matching. */
 function haystack(input: ScoringInput): string {
   const { lead, company } = input;
@@ -65,12 +97,17 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   const reasons: string[] = [];
   // The reasons are read by people, in the workspace's language.
   const say = (en: string, vi: string) => (input.language === 'vi' ? vi : en);
-  let score = 35;
+  let score = 25;
   let facts = 0;
 
   const local = lead.email?.split('@')[0] ?? '';
   const names = `${lead.firstName ?? ''} ${lead.lastName ?? ''}`;
-  const isSpam = SPAM_LOCAL.test(local) || /https?:|www\./i.test(names);
+  const words = (`${lead.message ?? ''} ${names}`.match(SPAM_WORDS) ?? []).length;
+  const isSpam =
+    SPAM_LOCAL.test(local) ||
+    /https?:|www\./i.test(names) ||
+    words >= 2 ||
+    (words === 1 && (lead.isFreeMail || !lead.company));
   if (isSpam) {
     return {
       score: 5,
@@ -119,7 +156,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     facts += 1;
     if (rubric.countries.length > 0) {
       if (rubric.countries.includes(lead.country)) {
-        score += 15;
+        score += 10;
         reasons.push(
           say(
             `Based in ${lead.country}, a country you target.`,
@@ -127,7 +164,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
           ),
         );
       } else {
-        score -= 5;
+        score -= 10;
         reasons.push(
           say(
             `Based in ${lead.country}, outside the countries you target.`,
@@ -138,20 +175,42 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     }
   }
 
-  const industry = rubric.industries.find((name) => text.includes(name.toLowerCase()));
+  const industry = rubric.industries.find((name) => matches(name, text));
   if (industry) {
-    score += 25;
+    score += 20;
     reasons.push(say(`Looks like it works in ${industry}.`, `Có vẻ làm trong ngành ${industry}.`));
   }
   if (input.company && input.company.text) facts += 1;
 
-  const signal = rubric.budgetSignals.find((name) => text.includes(name.toLowerCase()));
-  if (signal) {
-    score += 15;
-    reasons.push(say(`Shows a buying signal: ${signal}.`, `Có dấu hiệu muốn mua: ${signal}.`));
+  // What the person said about buying. Only their own words count (not the company website).
+  const said = [lead.message, lead.budget, lead.timeline, lead.interest].filter(Boolean).join(' ');
+  const signal = rubric.budgetSignals.find((name) => matches(name, said.toLowerCase()));
+  if (signal || STRONG_INTENT.test(said)) {
+    score += 20;
+    reasons.push(
+      signal
+        ? say(`Shows a buying signal: ${signal}.`, `Có dấu hiệu muốn mua: ${signal}.`)
+        : say(
+            'Asks about price, a demo or a start date.',
+            'Hỏi giá, xin demo hoặc nêu ngày bắt đầu.',
+          ),
+    );
+    if (lead.budget) score += 5;
+    if (lead.timeline && STRONG_INTENT.test(lead.timeline)) score += 5;
+  }
+  // Without a word about buying, a good fit is worth a follow-up, not an alert: at most Warm.
+  const onlyLooking = !signal && !STRONG_INTENT.test(said);
+  if (onlyLooking) score = Math.min(score, 70);
+  if (onlyLooking && WEAK_INTENT.test(said)) {
+    reasons.push(
+      say(
+        'Only looking for now: no budget, no date.',
+        'Mới tìm hiểu: chưa có ngân sách, chưa có thời hạn.',
+      ),
+    );
   }
 
-  const dealBreaker = rubric.disqualifiers.find((name) => text.includes(name.toLowerCase()));
+  const dealBreaker = rubric.disqualifiers.find((name) => matches(name, text));
   if (dealBreaker) {
     score -= 50;
     reasons.push(
@@ -159,7 +218,8 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     );
   }
 
-  score = Math.max(0, Math.min(100, score));
+  // Junk is for spam, fakes and deal-breakers. Anyone else who is a poor fit is Cold, not Junk.
+  score = Math.max(dealBreaker ? 0 : 25, Math.min(100, score));
   if (reasons.length === 0) {
     reasons.push(say('Not enough information to tell.', 'Chưa đủ thông tin để đánh giá.'));
   }

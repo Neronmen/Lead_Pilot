@@ -16,6 +16,11 @@ const DEV_ENCRYPTION_KEY = Buffer.alloc(32, 'leadpilot-dev-only-encryption-key')
 /** 32 bytes in standard base64 are exactly 43 characters and one `=`. */
 const ENCRYPTION_KEY_SHAPE = /^[A-Za-z0-9+/]{43}=$/;
 
+const optionalKey = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+  z.string().trim().min(10).optional(),
+);
+
 export const envSchema = z
   .object({
     // Safe default: an unset NODE_ENV behaves like production (JSON logs, no
@@ -74,9 +79,10 @@ export const envSchema = z
     // service's own daily limit). Past either, leads are rated by simple rules. 0 = no limit.
     AI_DAILY_RATINGS_PER_WORKSPACE: z.coerce.number().int().min(0).default(150),
     AI_DAILY_RATINGS_GLOBAL: z.coerce.number().int().min(0).default(400),
-    ANTHROPIC_API_KEY: z.string().trim().min(10).optional(),
-    OPENAI_API_KEY: z.string().trim().min(10).optional(),
-    GEMINI_API_KEY: z.string().trim().min(10).optional(),
+    // An empty line in .env ("GEMINI_API_KEY=") means "no key", not an invalid key.
+    ANTHROPIC_API_KEY: optionalKey,
+    OPENAI_API_KEY: optionalKey,
+    GEMINI_API_KEY: optionalKey,
     // Say "true" when the Gemini key is on a PAID tier (which does not train on your data). On the
     // free tier Google may use submitted content, so production without this logs a warning.
     GEMINI_PAID_TIER: z.enum(['true', 'false']).default('false'),

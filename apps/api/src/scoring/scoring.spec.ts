@@ -118,12 +118,50 @@ describe('the AI answer schema', () => {
 });
 
 describe('ruleScore', () => {
-  it('scores a good fit high and always answers in the schema the AI must use', () => {
-    const answer = ruleScore(input());
+  it('scores a good fit that asks to buy Hot, and always answers in the schema the AI must use', () => {
+    const answer = ruleScore(input({ lead: lead({ message: 'Can we book a demo this month?' }) }));
     expect(answer.tier).toBe('hot');
     expect(answer.reasons.join(' ')).toMatch(/logistics/i);
     const { facts: _facts, ...output } = answer;
     expect(scoreOutputSchema.safeParse(output).success).toBe(true);
+  });
+
+  it('a good fit with no word about buying is a follow-up (Warm), never an alert', () => {
+    expect(ruleScore(input()).tier).toBe('warm');
+    const looking = ruleScore(
+      input({ lead: lead({ message: 'Interested in learning how it works, maybe next year.' }) }),
+    );
+    expect(looking.tier).toBe('warm');
+    expect(looking.reasons.join(' ')).toMatch(/only looking/i);
+    // A price question counts as buying, in English or Vietnamese.
+    expect(ruleScore(input({ lead: lead({ message: 'Xin báo giá cho 30 người' }) })).tier).toBe(
+      'hot',
+    );
+  });
+
+  it('finds deal-breakers in singular or plural, and spam by what it says', () => {
+    const rubric = { ...RUBRIC, disqualifiers: ['Students', 'Agencies and resellers'] };
+    for (const jobTitle of ['Student', 'Agency owner', 'reseller']) {
+      expect(ruleScore(input({ rubric, lead: lead({ jobTitle }) })).tier).toBe('junk');
+    }
+    const prize = ruleScore(
+      input({
+        lead: lead({ isFreeMail: true, company: null, message: 'Congratulations, click here!' }),
+      }),
+    );
+    expect(prize).toMatchObject({ isSpam: true, tier: 'junk' });
+    // One spam-like word from a real company is not enough on its own.
+    const crypto = ruleScore(
+      input({ lead: lead({ message: 'We move crypto mining rigs by sea.' }) }),
+    );
+    expect(crypto.isSpam).toBe(false);
+  });
+
+  it('keeps a real person who is a poor fit at Cold, not Junk', () => {
+    const farAway = ruleScore(
+      input({ lead: lead({ country: 'JP', company: null, isFreeMail: true }), company: null }),
+    );
+    expect(farAway).toMatchObject({ isSpam: false, tier: 'cold' });
   });
 
   it('marks a deal-breaker down, a free-mail address down, and made-up contacts as spam', () => {
