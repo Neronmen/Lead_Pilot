@@ -15,3 +15,10 @@ allowBuilds:
   msgpackr-extract: false # BullMQ's optional speed-up for msgpack: prebuilt binaries ship as optional deps, and without it BullMQ falls back to plain JavaScript
   prisma: true
   unrs-resolver: false
+
+# Security patches for transitive dependencies, until the parents pick them up.
+# - multer: DoS fix (GHSA via @nestjs/platform-express), same major.
+# - cross-spawn: Windows command-injection fix (via argon2 > cross-env), same major.
+overrides:
+  multer: ^2.5.0
+  cross-spawn: ^7.1.0
