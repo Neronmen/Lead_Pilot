@@ -1081,7 +1081,19 @@
       "minutes": "{n} phút",
       "hours": "{n} giờ",
       "days": "{n} ngày"
-    }
+    },
+    "live": "Trực tiếp",
+    "traffic": "Khách đến mỗi ngày",
+    "trafficHelp": "14 ngày qua, chia theo xếp hạng.",
+    "trafficTable": "Số khách tiềm năng mỗi ngày trong 14 ngày qua",
+    "day": "Ngày",
+    "unrated": "Chưa xếp hạng",
+    "total": "Tổng",
+    "radar": "Trên radar",
+    "radarHelp": "Khách Nóng mới nhất: cần người liên hệ.",
+    "radarEmpty": "Không có khách Nóng nào trong 30 ngày qua.",
+    "noName": "Khách chưa có tên",
+    "score": "{score} điểm"
   },
   "getStarted": {
     "title": "Bắt đầu",
@@ -1112,7 +1124,8 @@
       "title": "Chỉ những khách tiềm năng đáng gọi, ngay trong công cụ bạn đang dùng.",
       "sub": "LeadPilot đọc từng khách tiềm năng mới, lọc thư rác và liên hệ giả, xếp phần còn lại thành Nóng, Ấm hoặc Lạnh kèm lý do, rồi gửi khách tốt tới Slack, Telegram hoặc email. Đội của bạn vẫn làm việc như hiện nay.",
       "create": "Tạo không gian làm việc",
-      "demo": "Khám phá không gian làm việc demo"
+      "demo": "Khám phá không gian làm việc demo",
+      "kicker": "Đài kiểm soát khách tiềm năng · trực 24/7"
     },
     "how": {
       "title": "Cách hoạt động",
@@ -1155,7 +1168,19 @@
     },
     "footer": "LeadPilot. Bản demo dùng khách tiềm năng giả.",
     "legalPrivacy": "Chính sách quyền riêng tư",
-    "legalTerms": "Điều khoản dịch vụ"
+    "legalTerms": "Điều khoản dịch vụ",
+    "radar": {
+      "label": "Radar minh hoạ: khách mới hiện thành chấm sáng, khách Nóng màu hổ phách, thư rác bị gạch bỏ.",
+      "caption": "Ví dụ: khách đến trong một buổi sáng",
+      "hot": "NÓNG 92",
+      "warm": "ẤM 64",
+      "cold": "LẠNH 31",
+      "spam": "RÁC",
+      "sweep": "Đang quét",
+      "in": "Đến",
+      "hot2": "Nóng",
+      "junk": "Rác"
+    }
   },
   "publicForm": {
     "metaTitle": "Biểu mẫu liên hệ",

@@ -10,13 +10,14 @@
  * complete, neither is an inversion of the other. The shadcn names
  * (--background, --primary, ...) are mapped onto the canvas tokens, and the
  * tokens shadcn has no name for (raised, hover, accent-soft, warm, ...) are
- * added below. The one neon accent is cyan: only for primary actions, focus
- * rings, the Hot tier and key highlights.
+ * added below. "Control tower" theme: amber is the one action colour (primary
+ * actions, focus rings, the Hot tier, key highlights); phosphor green (signal)
+ * only marks live, automatic activity such as the radar.
  */
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-sans);
+  --font-mono: var(--font-data), ui-monospace, monospace;
+  --font-heading: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -73,6 +74,8 @@
   --color-danger-line: var(--danger-line);
   --color-danger-text: var(--danger-text);
   --color-on-danger: var(--on-danger);
+  --color-signal: var(--signal);
+  --color-scope: var(--scope);
 
   --shadow-glow: var(--glow);
   --shadow-overlay: var(--shadow);
@@ -86,130 +89,135 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Light (the alternate theme). */
+/* Light (the alternate theme): a flight-strip paper, deep amber for action. */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  --background: #f6f6fa;
-  --foreground: #0d0e1a;
-  --card: #ffffff;
-  --card-foreground: #0d0e1a;
-  --popover: #ffffff;
-  --popover-foreground: #0d0e1a;
-  --primary: #0a7d8c;
+  --background: #f4f2ec;
+  --foreground: #13171a;
+  --card: #fffdf8;
+  --card-foreground: #13171a;
+  --popover: #fffdf8;
+  --popover-foreground: #13171a;
+  --primary: #a8520a;
   --primary-foreground: #ffffff;
-  --secondary: #f0f0f6;
-  --secondary-foreground: #0d0e1a;
-  --muted: #f0f0f6;
-  --muted-foreground: #565a73;
-  --accent: #e9e9f2;
-  --accent-foreground: #0d0e1a;
-  --destructive: #b91c1c;
-  --border: #e2e3ec;
-  --input: #cfd1de;
-  --ring: #0a7d8c;
-  --chart-1: #2a78d6;
-  --chart-2: #b8407f;
-  --chart-3: #6250d6;
-  --chart-4: #eb6834;
-  --chart-5: #8a8da3;
+  --secondary: #ebe8df;
+  --secondary-foreground: #13171a;
+  --muted: #ebe8df;
+  --muted-foreground: #545b57;
+  --accent: #e4e0d5;
+  --accent-foreground: #13171a;
+  --destructive: #b42318;
+  --border: #dedad0;
+  --input: #c9c4b7;
+  --ring: #a8520a;
+  --chart-1: #a8520a;
+  --chart-2: #c4401c;
+  --chart-3: #36648b;
+  --chart-4: #8a948e;
+  --chart-5: #c9c4b7;
 
-  --sidebar: #fbfbfd;
-  --sidebar-foreground: #0d0e1a;
-  --sidebar-primary: #0a7d8c;
+  --sidebar: #efece4;
+  --sidebar-foreground: #13171a;
+  --sidebar-primary: #a8520a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(10 125 140 / 0.08);
-  --sidebar-accent-foreground: #075e69;
-  --sidebar-border: #e2e3ec;
-  --sidebar-ring: #0a7d8c;
+  --sidebar-accent: rgb(168 82 10 / 0.09);
+  --sidebar-accent-foreground: #7c3a05;
+  --sidebar-border: #dedad0;
+  --sidebar-ring: #a8520a;
 
-  --raised: #f0f0f6;
-  --hover: #e9e9f2;
-  --border-strong: #cfd1de;
-  --subtle: #8a8da3;
-  --track: #e9e9f2;
-  --skeleton: #e6e7ef;
-  --skeleton-soft: #efeff5;
-  --accent-soft: rgb(10 125 140 / 0.08);
-  --accent-line: rgb(10 125 140 / 0.4);
-  --accent-text: #076a77;
-  --active-fg: #075e69;
-  --warm: #8a5a0b;
-  --warm-bg: #fbf1dd;
-  --cold: #5b4ba8;
-  --cold-bg: #eeeafb;
-  --junk: #5f6379;
-  --junk-bg: #efeff4;
-  --danger: #b91c1c;
-  --danger-bg: #fdecec;
-  --danger-line: rgb(185 28 28 / 0.3);
-  --danger-text: #991b1b;
+  --raised: #ebe8df;
+  --hover: #e4e0d5;
+  --border-strong: #c9c4b7;
+  --subtle: #7d847f;
+  --track: #e4e0d5;
+  --skeleton: #e4e0d5;
+  --skeleton-soft: #ece9e1;
+  --accent-soft: rgb(168 82 10 / 0.09);
+  --accent-line: rgb(168 82 10 / 0.4);
+  --accent-text: #8f4508;
+  --active-fg: #7c3a05;
+  --warm: #b4380f;
+  --warm-bg: #fbe7dc;
+  --cold: #2f5b80;
+  --cold-bg: #e2ecf5;
+  --junk: #5a625d;
+  --junk-bg: #ebebe6;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --danger-line: rgb(180 35 24 / 0.3);
+  --danger-text: #912018;
   --on-danger: #ffffff;
-  --glow: 0 0 0 3px rgb(10 125 140 / 0.18);
-  --shadow: 0 16px 40px rgb(13 14 26 / 0.14);
-  --grid-dot: rgb(13 14 26 / 0.03);
+  --glow: 0 0 0 3px rgb(168 82 10 / 0.18);
+  --shadow: 0 16px 40px rgb(19 23 26 / 0.12);
+  --grid-dot: rgb(19 23 26 / 0.05);
+  --signal: #3f7d1c;
+  --scope: rgb(63 125 28 / 0.1);
 }
 
-/* Dark (the default theme). */
+/* Dark (the default theme): a radar scope. Graphite with a green cast, amber for action and for
+   Hot leads (what needs a person now), phosphor green for "the system is watching". */
 .dark {
-  --background: #0a0a12;
-  --foreground: #ecedf5;
-  --card: #10111c;
-  --card-foreground: #ecedf5;
-  --popover: #171827;
-  --popover-foreground: #ecedf5;
-  --primary: #22e1f0;
-  --primary-foreground: #031417;
-  --secondary: #171827;
-  --secondary-foreground: #ecedf5;
-  --muted: #171827;
-  --muted-foreground: #9a9db8;
-  --accent: #1f2133;
-  --accent-foreground: #ecedf5;
+  --background: #090c0b;
+  --foreground: #e6ede8;
+  --card: #0f1412;
+  --card-foreground: #e6ede8;
+  --popover: #151c19;
+  --popover-foreground: #e6ede8;
+  --primary: #ffb02e;
+  --primary-foreground: #1c1100;
+  --secondary: #151c19;
+  --secondary-foreground: #e6ede8;
+  --muted: #151c19;
+  --muted-foreground: #96a59c;
+  --accent: #1b2420;
+  --accent-foreground: #e6ede8;
   --destructive: #f87171;
-  --border: #24263a;
-  --input: #33364f;
-  --ring: #22e1f0;
-  --chart-1: #3987e5;
-  --chart-2: #d55181;
-  --chart-3: #9085e9;
-  --chart-4: #d95926;
-  --chart-5: #6f7290;
+  --border: #1f2925;
+  --input: #2e3b35;
+  --ring: #ffb02e;
+  --chart-1: #ffb02e;
+  --chart-2: #ff8a5b;
+  --chart-3: #7fa8cc;
+  --chart-4: #5d6b64;
+  --chart-5: #2e3b35;
 
-  --sidebar: #0d0d17;
-  --sidebar-foreground: #ecedf5;
-  --sidebar-primary: #22e1f0;
-  --sidebar-primary-foreground: #031417;
-  --sidebar-accent: rgb(34 225 240 / 0.1);
-  --sidebar-accent-foreground: #7feff8;
-  --sidebar-border: #24263a;
-  --sidebar-ring: #22e1f0;
+  --sidebar: #0b0f0d;
+  --sidebar-foreground: #e6ede8;
+  --sidebar-primary: #ffb02e;
+  --sidebar-primary-foreground: #1c1100;
+  --sidebar-accent: rgb(255 176 46 / 0.09);
+  --sidebar-accent-foreground: #ffd27a;
+  --sidebar-border: #1f2925;
+  --sidebar-ring: #ffb02e;
 
-  --raised: #171827;
-  --hover: #1f2133;
-  --border-strong: #33364f;
-  --subtle: #6f7290;
-  --track: #24263a;
-  --skeleton: #1f2133;
-  --skeleton-soft: #181a28;
-  --accent-soft: rgb(34 225 240 / 0.1);
-  --accent-line: rgb(34 225 240 / 0.42);
-  --accent-text: #22e1f0;
-  --active-fg: #7feff8;
-  --warm: #d8b26a;
-  --warm-bg: rgb(216 178 106 / 0.12);
-  --cold: #b4a6e0;
-  --cold-bg: rgb(180 166 224 / 0.12);
-  --junk: #8b8ea8;
-  --junk-bg: rgb(139 142 168 / 0.12);
+  --raised: #151c19;
+  --hover: #1b2420;
+  --border-strong: #2e3b35;
+  --subtle: #6c7b73;
+  --track: #1f2925;
+  --skeleton: #1b2420;
+  --skeleton-soft: #131a17;
+  --accent-soft: rgb(255 176 46 / 0.1);
+  --accent-line: rgb(255 176 46 / 0.42);
+  --accent-text: #ffc04d;
+  --active-fg: #ffd27a;
+  --warm: #ff9b73;
+  --warm-bg: rgb(255 138 91 / 0.12);
+  --cold: #9bbcd9;
+  --cold-bg: rgb(127 168 204 / 0.12);
+  --junk: #8a978f;
+  --junk-bg: rgb(138 151 143 / 0.12);
   --danger: #f87171;
   --danger-bg: rgb(248 113 113 / 0.1);
   --danger-line: rgb(248 113 113 / 0.35);
   --danger-text: #fca5a5;
   --on-danger: #1a0505;
-  --glow: 0 0 0 1px rgb(34 225 240 / 0.55), 0 0 22px rgb(34 225 240 / 0.28);
-  --shadow: 0 16px 40px rgb(0 0 0 / 0.45);
-  --grid-dot: rgb(154 157 184 / 0.045);
+  --glow: 0 0 0 1px rgb(255 176 46 / 0.55), 0 0 22px rgb(255 176 46 / 0.22);
+  --shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  --grid-dot: rgb(150 165 156 / 0.05);
+  --signal: #9ef01a;
+  --scope: rgb(158 240 26 / 0.07);
 }
 
 @layer base {
@@ -222,7 +230,13 @@
   html {
     @apply font-sans;
   }
-  /* Default focus style: a cyan outline (design: "focus rings" are accent). Buttons, inputs and selects draw their own cyan ring and set outline-none. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;
+    letter-spacing: -0.015em;
+  }
+  /* Default focus style: an amber outline (design: "focus rings" are accent). Buttons, inputs and selects draw their own ring and set outline-none. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -237,6 +251,62 @@
       linear-gradient(90deg, var(--grid-dot) 1px, transparent 1px);
     background-size: 32px 32px;
   }
+  /* Small all-caps labels of the "control tower" look (instrument captions, flight-strip fields). */
+  .label-caps {
+    font-family: var(--font-data), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+}
+
+/* The landing radar: one slow sweep, blips that flash when the beam passes. Reduced motion stops both
+   (the global rule below), leaving a still scope with every blip visible. */
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes radar-blip {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  6% {
+    opacity: 1;
+  }
+}
+@keyframes radar-ping {
+  from {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes live-dot {
+  50% {
+    opacity: 0.3;
+  }
+}
+.radar-sweep {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: radar-sweep 6s linear infinite;
+}
+.radar-blip {
+  animation: radar-blip 6s linear infinite;
+}
+.radar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ping 2.4s ease-out infinite;
+}
+.live-dot {
+  animation: live-dot 1.6s ease-in-out infinite;
 }
 
 /* Motion is micro-interaction only (150-400 ms); reduced motion turns it off. */

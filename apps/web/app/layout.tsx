@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from 'next-themes';
@@ -8,9 +8,11 @@ import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import './globals.css';
 
-// Both families ship a Vietnamese subset (docs/design-notes.md, "Tokens").
+// "Control tower" type: Geist for reading, Space Grotesk for headings and big numbers, JetBrains
+// Mono for data read-outs (scores, times, ids). All three ship a Vietnamese subset.
 const geist = Geist({ subsets: ['latin', 'vietnamese'], variable: '--font-geist-sans' });
-const geistMono = Geist_Mono({ subsets: ['latin', 'vietnamese'], variable: '--font-geist-mono' });
+const display = Space_Grotesk({ subsets: ['latin', 'vietnamese'], variable: '--font-display' });
+const mono = JetBrains_Mono({ subsets: ['latin', 'vietnamese'], variable: '--font-data' });
 
 // Runs in <head>, before the body is parsed and before anything is painted: a
 // person who chose light gets light from the first frame. next-themes has its
@@ -31,7 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     // person chose light: no flash either way.
     <html
       lang={locale}
-      className={cn('dark font-sans', geist.variable, geistMono.variable)}
+      className={cn('dark font-sans', geist.variable, display.variable, mono.variable)}
       suppressHydrationWarning
     >
       <head>

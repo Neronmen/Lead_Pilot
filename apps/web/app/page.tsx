@@ -2,6 +2,7 @@ import { Bell, Filter, Inbox } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
+import { RadarScope } from '@/components/landing/radar-scope';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { buttonVariants } from '@/components/ui/button';
@@ -9,8 +10,9 @@ import { DEMO_LOGIN } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 
 /**
- * The public front page: what LeadPilot does in a few plain sentences, a sample of one rated lead,
- * and the two ways in. Static and light on purpose: no scripts beyond the theme and language buttons.
+ * The public front page: what LeadPilot does in a few plain sentences, a radar of leads arriving,
+ * a sample of one rated lead and the two ways in. Static and light on purpose: the radar is SVG and
+ * CSS, and the only scripts are the theme and language buttons.
  */
 export default async function HomePage() {
   const t = await getTranslations('landing');
@@ -23,8 +25,8 @@ export default async function HomePage() {
   const trust = [t('trust.t1'), t('trust.t2'), t('trust.t3'), t('trust.t4')];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
+    <div className="min-h-screen bg-background bg-grid text-foreground">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <Logo />
           {t('brand')}
@@ -37,20 +39,30 @@ export default async function HomePage() {
         </Link>
       </header>
 
-      <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 pt-10 pb-20">
-        <section className="flex flex-col gap-5">
-          <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
-            {t('hero.title')}
-          </h1>
-          <p className="max-w-2xl text-lg text-muted-foreground">{t('hero.sub')}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/signup" className={buttonVariants({ size: 'lg' })}>
-              {t('hero.create')}
-            </Link>
-            <Link href="/login" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
-              {DEMO_LOGIN ? t('hero.demo') : t('signIn')}
-            </Link>
+      <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 pt-10 pb-20">
+        <section className="grid items-center gap-10 md:grid-cols-[1.15fr_1fr]">
+          <div className="flex flex-col gap-6">
+            <span className="label-caps inline-flex w-fit items-center gap-2 rounded-full border border-accent-line bg-accent-soft px-3 py-1 text-accent-text">
+              <span className="live-dot size-1.5 rounded-full bg-signal" aria-hidden />
+              {t('hero.kicker')}
+            </span>
+            <h1 className="max-w-3xl text-4xl leading-[1.05] font-semibold sm:text-[56px]">
+              {t('hero.title')}
+            </h1>
+            <p className="max-w-xl text-lg text-muted-foreground">{t('hero.sub')}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/signup"
+                className={cn(buttonVariants({ size: 'lg' }), 'shadow-[var(--glow)]')}
+              >
+                {t('hero.create')}
+              </Link>
+              <Link href="/login" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+                {DEMO_LOGIN ? t('hero.demo') : t('signIn')}
+              </Link>
+            </div>
           </div>
+          <RadarScope />
         </section>
 
         <section aria-labelledby="how" className="flex flex-col gap-5">
@@ -58,14 +70,19 @@ export default async function HomePage() {
             {t('how.title')}
           </h2>
           <ol className="grid gap-4 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, body }) => (
+            {steps.map(({ icon: Icon, title, body }, index) => (
               <li
                 key={title}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card px-[18px] py-4"
+                className="relative flex flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card px-[18px] py-4 transition-colors hover:border-accent-line"
               >
-                <span className="inline-flex size-10 items-center justify-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
-                  <Icon className="size-5" aria-hidden />
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex size-10 items-center justify-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="label-caps text-muted-foreground" aria-hidden>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
                 <h3 className="text-[15px] leading-[22px] font-semibold">{title}</h3>
                 <p className="text-sm text-muted-foreground">{body}</p>
               </li>
@@ -85,14 +102,14 @@ export default async function HomePage() {
           </div>
           <article
             aria-label={t('sample.cardLabel')}
-            className="flex flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-4"
+            className="flex flex-col gap-3 rounded-xl border border-border border-l-4 border-l-primary bg-card px-[18px] py-4 shadow-[var(--shadow)]"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[15px] font-semibold">{t('sample.name')}</span>
-              <span className="rounded-full border border-accent-line bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text">
+              <span className="font-heading text-lg font-semibold">{t('sample.name')}</span>
+              <span className="label-caps rounded-full border border-accent-line bg-accent-soft px-2 py-0.5 text-accent-text">
                 {t('sample.tier')}
               </span>
-              <span className="text-sm tabular-nums text-muted-foreground">
+              <span className="ml-auto font-mono text-sm tabular-nums text-accent-text">
                 {t('sample.score')}
               </span>
             </div>
@@ -122,7 +139,7 @@ export default async function HomePage() {
           </ul>
         </section>
 
-        <section className="flex flex-col items-start gap-3 rounded-2xl border border-accent-line bg-card px-6 py-8">
+        <section className="flex flex-col items-start gap-3 rounded-2xl border border-accent-line bg-[radial-gradient(circle_at_top_right,var(--accent-soft),transparent_60%)] bg-card px-6 py-8">
           <h2 className="text-2xl font-semibold tracking-tight">{t('cta.title')}</h2>
           <p className="text-muted-foreground">{t('cta.body')}</p>
           <Link href="/signup" className={cn(buttonVariants({ size: 'lg' }))}>
@@ -131,7 +148,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 pb-10 text-xs text-muted-foreground">
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-4 gap-y-1 px-4 pb-10 text-xs text-muted-foreground">
         <span>{t('footer')}</span>
         <Link href="/privacy" className="underline underline-offset-2">
           {t('legalPrivacy')}

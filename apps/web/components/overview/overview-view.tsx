@@ -1,8 +1,8 @@
 'use client';
 
 import type { Overview } from '@leadpilot/shared';
-import { BarChart3 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { BarChart3, Flame } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { canManage, useCurrentMe } from '@/components/app-shell/me-context';
 import { ErrorState, StateView } from '@/components/state-views';
@@ -16,10 +16,10 @@ const TIERS = ['HOT', 'WARM', 'COLD', 'JUNK'] as const;
 const LEVELS = ['rich', 'enough', 'limited'] as const;
 
 const TIER_BAR: Record<(typeof TIERS)[number], string> = {
-  HOT: 'bg-accent-text',
+  HOT: 'bg-primary',
   WARM: 'bg-warm',
-  COLD: 'bg-muted-foreground',
-  JUNK: 'bg-border-strong',
+  COLD: 'bg-cold',
+  JUNK: 'bg-junk',
 };
 
 /** Overview: what LeadPilot did for you in the last 30 days (the proof of value). */
@@ -82,6 +82,7 @@ function Numbers({
     <>
       <section aria-label={t('kpiLabel')} className="grid gap-3 sm:grid-cols-3">
         <Kpi
+          accent
           label={t('kpi.leads')}
           value={String(data.leads)}
           help={t('kpi.leadsHelp', { rated: data.rated })}
@@ -98,12 +99,17 @@ function Numbers({
         />
       </section>
 
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <Traffic data={data} tierLabel={tierLabel} />
+        <LatestHot items={data.latestHot} />
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         <section
           aria-labelledby="ov-tiers"
           className="rounded-xl border border-border bg-card px-[18px] py-4"
         >
-          <h2 id="ov-tiers" className="text-[15px] leading-[22px] font-semibold">
+          <h2 id="ov-tiers" className="label-caps text-muted-foreground">
             {t('tiers')}
           </h2>
           <ul className="mt-3 flex flex-col gap-2.5">
@@ -129,7 +135,7 @@ function Numbers({
           aria-labelledby="ov-info"
           className="rounded-xl border border-border bg-card px-[18px] py-4"
         >
-          <h2 id="ov-info" className="text-[15px] leading-[22px] font-semibold">
+          <h2 id="ov-info" className="label-caps text-muted-foreground">
             {t('info')}
           </h2>
           <p className="text-[13px] text-muted-foreground">{t('infoHelp')}</p>
@@ -150,13 +156,200 @@ function Numbers({
   );
 }
 
-function Kpi({ label, value, help }: { label: string; value: string; help: string }) {
+function Kpi({
+  label,
+  value,
+  help,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  help: string;
+  accent?: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-[18px] py-4">
-      <span className="text-[13px] text-muted-foreground">{label}</span>
-      <span className="text-3xl font-semibold tracking-tight tabular-nums">{value}</span>
+    <div
+      className={cn(
+        'relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-card px-[18px] py-4',
+        accent && 'border-accent-line',
+      )}
+    >
+      <span className="label-caps text-muted-foreground">{label}</span>
+      <span
+        className={cn(
+          'font-heading text-4xl font-semibold tracking-tight tabular-nums',
+          accent && 'text-accent-text',
+        )}
+      >
+        {value}
+      </span>
       <span className="text-xs text-muted-foreground">{help}</span>
     </div>
+  );
+}
+
+const DAY_PARTS = [...TIERS, 'unrated'] as const;
+const DAY_COLOR: Record<(typeof DAY_PARTS)[number], string> = {
+  ...TIER_BAR,
+  unrated: 'bg-border-strong',
+};
+
+/** Leads per day for the last 14 days, one stacked column per day (a table for screen readers). */
+function Traffic({
+  data,
+  tierLabel,
+}: {
+  data: Overview;
+  tierLabel: (tier: 'HOT' | 'WARM' | 'COLD' | 'JUNK') => string;
+}) {
+  const t = useTranslations('overview');
+  const format = useFormatter();
+  const label = (part: (typeof DAY_PARTS)[number]) =>
+    part === 'unrated' ? t('unrated') : tierLabel(part);
+  const totals = data.daily.map((day) => DAY_PARTS.reduce((sum, part) => sum + day[part], 0));
+  const max = Math.max(1, ...totals);
+  const short = (date: string) =>
+    format.dateTime(new Date(`${date}T00:00:00Z`), {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+
+  return (
+    <section
+      aria-labelledby="ov-traffic"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-4"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="ov-traffic" className="label-caps text-muted-foreground">
+            {t('traffic')}
+          </h2>
+          <p className="text-[13px] text-muted-foreground">{t('trafficHelp')}</p>
+        </div>
+        <span className="label-caps flex items-center gap-1.5 text-muted-foreground">
+          <span className="live-dot size-1.5 rounded-full bg-signal" aria-hidden />
+          {t('live')}
+        </span>
+      </div>
+      <div className="relative" aria-hidden>
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="border-t border-dashed border-border" />
+          ))}
+        </div>
+        <div className="relative flex h-40 items-end gap-1.5">
+          {data.daily.map((day, i) => (
+            <div
+              key={day.date}
+              title={`${short(day.date)}: ${totals[i]}`}
+              className="group flex h-full flex-1 flex-col justify-end"
+            >
+              <div
+                className="flex flex-col-reverse overflow-hidden rounded-t-[3px] transition-opacity group-hover:opacity-80"
+                style={{ height: `${(totals[i]! / max) * 100}%` }}
+              >
+                {DAY_PARTS.map((part) =>
+                  day[part] > 0 ? (
+                    <div
+                      key={part}
+                      className={DAY_COLOR[part]}
+                      style={{ height: `${(day[part] / totals[i]!) * 100}%` }}
+                    />
+                  ) : null,
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-between font-mono text-[11px] text-muted-foreground" aria-hidden>
+        <span>{data.daily[0] ? short(data.daily[0].date) : ''}</span>
+        <span>{data.daily.at(-1) ? short(data.daily.at(-1)!.date) : ''}</span>
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground" aria-hidden>
+        {DAY_PARTS.map((part) => (
+          <li key={part} className="flex items-center gap-1.5">
+            <span className={cn('size-2.5 rounded-[2px]', DAY_COLOR[part])} />
+            {label(part)}
+          </li>
+        ))}
+      </ul>
+      <table className="sr-only">
+        <caption>{t('trafficTable')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('day')}</th>
+            {DAY_PARTS.map((part) => (
+              <th key={part} scope="col">
+                {label(part)}
+              </th>
+            ))}
+            <th scope="col">{t('total')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.daily.map((day, i) => (
+            <tr key={day.date}>
+              <th scope="row">{short(day.date)}</th>
+              {DAY_PARTS.map((part) => (
+                <td key={part}>{day[part]}</td>
+              ))}
+              <td>{totals[i]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/** The newest Hot leads, each a link to its page: the ones that need a person now. */
+function LatestHot({ items }: { items: Overview['latestHot'] }) {
+  const t = useTranslations('overview');
+  const format = useFormatter();
+  const now = new Date();
+  return (
+    <section
+      aria-labelledby="ov-radar"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-4"
+    >
+      <div>
+        <h2 id="ov-radar" className="label-caps flex items-center gap-1.5 text-accent-text">
+          <Flame className="size-3.5" aria-hidden />
+          {t('radar')}
+        </h2>
+        <p className="text-[13px] text-muted-foreground">{t('radarHelp')}</p>
+      </div>
+      {items.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">{t('radarEmpty')}</p>
+      ) : (
+        <ul className="-mx-2 flex flex-col">
+          {items.map((lead) => (
+            <li key={lead.id}>
+              <Link
+                href={`/leads/${lead.id}`}
+                className="flex min-h-11 items-center gap-3 rounded-lg border-l-2 border-l-primary px-2 py-2 transition-colors hover:bg-hover"
+              >
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-medium">{lead.name ?? t('noName')}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {[lead.company, format.relativeTime(new Date(lead.createdAt), now)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                {lead.score === null ? null : (
+                  <span className="font-mono text-sm text-accent-text tabular-nums">
+                    {t('score', { score: lead.score })}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

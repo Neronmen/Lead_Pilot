@@ -121,6 +121,31 @@ export class MockApi {
     medianSecondsToFirstRating: 12,
     byTier: { HOT: 41, WARM: 33, COLD: 22, JUNK: 22 },
     byInfoLevel: { limited: 20, enough: 60, rich: 38 },
+    /** 14 fixed days (the numbers are made up and add up to nothing in particular). */
+    daily: Array.from({ length: 14 }, (_, i) => ({
+      date: `2026-03-${String(i + 1).padStart(2, '0')}`,
+      HOT: (i * 7) % 5,
+      WARM: (i * 3) % 4,
+      COLD: (i * 5) % 3,
+      JUNK: i % 2,
+      unrated: i === 13 ? 1 : 0,
+    })),
+    latestHot: [
+      {
+        id: 'lead-hot-1',
+        name: 'Mia Tran',
+        company: 'Acme Logistics',
+        score: 92,
+        createdAt: '2026-03-14T08:30:00.000Z',
+      },
+      {
+        id: 'lead-hot-2',
+        name: null,
+        company: 'Northwind Freight',
+        score: 81,
+        createdAt: '2026-03-13T15:05:00.000Z',
+      },
+    ],
   };
   /** Routing rules in order, changed by the Routing calls. */
   rules: MockRule[] = [];
