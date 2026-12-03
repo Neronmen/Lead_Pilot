@@ -543,6 +543,22 @@ describe('Leads list (e2e)', () => {
       expect(res.body.medianSecondsToFirstRating).toBeGreaterThan(0);
       // Nothing of the other workspace shows: its HOT lead is not in the count.
       expect(res.body.byTier.HOT).toBe(2);
+      // 14 days, oldest first, today last; together they hold every lead made above (and only ours).
+      type Day = {
+        date: string;
+        HOT: number;
+        WARM: number;
+        COLD: number;
+        JUNK: number;
+        unrated: number;
+      };
+      const daily = res.body.daily as Day[];
+      expect(daily).toHaveLength(14);
+      expect(daily[13]!.date).toBe(new Date().toISOString().slice(0, 10));
+      const perDay = daily.map((d) => d.HOT + d.WARM + d.COLD + d.JUNK + d.unrated);
+      expect(perDay.reduce((a, b) => a + b, 0)).toBe(res.body.leads);
+      expect(res.body.latestHot).toHaveLength(2);
+      expect(res.body.latestHot[0]).toMatchObject({ score: 50 });
       await request(app.getHttpServer()).get('/overview').expect(401);
     });
   });

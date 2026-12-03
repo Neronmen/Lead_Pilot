@@ -154,6 +154,27 @@ export const overviewSchema = z.object({
     enough: z.number().int().nonnegative(),
     rich: z.number().int().nonnegative(),
   }),
+  /** Leads per day for the last 14 days (UTC days, oldest first), split by tier. */
+  daily: z.array(
+    z.object({
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      HOT: z.number().int().nonnegative(),
+      WARM: z.number().int().nonnegative(),
+      COLD: z.number().int().nonnegative(),
+      JUNK: z.number().int().nonnegative(),
+      unrated: z.number().int().nonnegative(),
+    }),
+  ),
+  /** The newest Hot leads (at most 5), for the "on the radar" list. */
+  latestHot: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().nullable(),
+      company: z.string().nullable(),
+      score: z.number().int().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
 });
 
 /** `POST /leads/rescore` (Owner/Admin): ask the AI to look again. */
