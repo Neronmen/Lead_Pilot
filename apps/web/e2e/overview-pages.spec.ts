@@ -66,7 +66,7 @@ for (const [theme, lang] of [
 test.describe('Overview', () => {
   const t = en.overview;
 
-  test('shows what LeadPilot did: leads, junk filtered, time to rating, tiers', async ({
+  test('shows what LeadPilot did: leads, spam set aside, time to sort, priorities', async ({
     browser,
   }) => {
     const { context, page } = await open(browser);
@@ -74,7 +74,11 @@ test.describe('Overview', () => {
     await expect(page.getByText('120', { exact: true })).toBeVisible();
     await expect(page.getByText('19%', { exact: true })).toBeVisible();
     await expect(page.getByText('12 seconds', { exact: true })).toBeVisible();
-    await expect(page.getByText('41 · 35%')).toBeVisible();
+    await expect(page.getByText('41 leads')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Contact now/ }).first()).toHaveAttribute(
+      'href',
+      '/leads?tier=HOT',
+    );
     await shot(page, 'overview');
     await context.close();
   });

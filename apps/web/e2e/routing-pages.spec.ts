@@ -140,7 +140,7 @@ test.describe('Routing rules', () => {
     await page.goto(`${APP}/settings/routing`);
     await expect(
       page.getByText(
-        'If tier is Hot → add the tag “vip”, send to #hot-leads on Slack, email the owner',
+        'If priority is Contact now → add the tag “vip”, send to #hot-leads on Slack, email the owner',
       ),
     ).toBeVisible();
     await expect(page.getByText('If every lead → add the tag “review”')).toBeVisible();
@@ -171,7 +171,7 @@ test.describe('Routing rules', () => {
     await page.getByRole('button', { name: t.form.save }).click();
 
     await expect(page.getByRole('heading', { name: 'Hot to the team' })).toBeVisible();
-    await expect(page.getByText('If tier is Hot → add the tag “vip”')).toBeVisible();
+    await expect(page.getByText('If priority is Contact now → add the tag “vip”')).toBeVisible();
     expect(
       api.requests.find((r) => r.method === 'POST' && r.path === '/routing/rules')?.body,
     ).toMatchObject({
@@ -350,7 +350,7 @@ test.describe('What the rules did (Lead detail)', () => {
   });
 });
 
-test('one condition can cover several ratings: "is one of" shows tick boxes (Hot and Warm)', async ({
+test('one condition can cover several priorities: "is one of" shows tick boxes (Contact now and Follow up)', async ({
   browser,
 }) => {
   const { context, api, page } = await open(browser);
@@ -362,7 +362,7 @@ test('one condition can cover several ratings: "is one of" shows tick boxes (Hot
   const group = page.getByRole('group', { name: en.routing.form.valueLabel.replace('{n}', '1') });
   await group.getByLabel(en.tiers.WARM).check();
   await page.getByRole('button', { name: en.routing.form.save }).click();
-  await expect(page.getByText(/If tier is one of Hot, Warm/)).toBeVisible();
+  await expect(page.getByText(/If priority is one of Contact now, Follow up/)).toBeVisible();
   expect(
     api.requests.find((r) => r.method === 'POST' && r.path === '/routing/rules')?.body,
   ).toMatchObject({

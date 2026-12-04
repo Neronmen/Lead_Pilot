@@ -1,8 +1,8 @@
 'use client';
 
-import type { LeadDetail, LeadEvent, LeadTier } from '@leadpilot/shared';
+import { translateReason, type LeadDetail, type LeadEvent, type LeadTier } from '@leadpilot/shared';
 import { ArrowLeft, Check, LoaderCircle, SearchX } from 'lucide-react';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { canManage, useCurrentMe } from '@/components/app-shell/me-context';
@@ -53,6 +53,7 @@ function Detail({ lead }: { lead: LeadDetail }) {
   const t = useTranslations('leadDetail');
   const status = useTranslations('leads.statusName');
   const tiers = useTranslations('tiers');
+  const language = useLocale() === 'vi' ? 'vi' : 'en';
   const me = useCurrentMe();
   const title = lead.name ?? lead.email ?? lead.phone ?? t('unnamed');
   const score = lead.latestScore;
@@ -97,7 +98,7 @@ function Detail({ lead }: { lead: LeadDetail }) {
           <div className="mt-2 flex flex-col gap-3 text-[13px]">
             <ul className="flex list-disc flex-col gap-1 pl-5">
               {score.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
+                <li key={reason}>{translateReason(reason, language)}</li>
               ))}
             </ul>
             {lead.confidence !== null ? (

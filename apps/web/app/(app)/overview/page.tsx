@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { PageHeader } from '@/components/guide/page-header';
+import { QuickStartButton } from '@/components/guide/quick-start';
 import { OverviewView } from '@/components/overview/overview-view';
 
 export async function generateMetadata() {
@@ -10,10 +12,7 @@ export default async function OverviewPage() {
   const t = await getTranslations('overview');
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('sub')}</p>
-      </header>
+      <PageHeader title={t('title')} description={t('sub')} actions={<QuickStartButton />} />
       <OverviewView />
     </div>
   );

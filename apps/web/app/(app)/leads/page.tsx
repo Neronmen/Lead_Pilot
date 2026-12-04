@@ -1,4 +1,7 @@
 import { getTranslations } from 'next-intl/server';
+import { InfoTip } from '@/components/guide/info-tip';
+import { PageHeader } from '@/components/guide/page-header';
+import { TierGuide } from '@/components/guide/tier-guide';
 import { LeadsView } from '@/components/leads/leads-view';
 
 export async function generateMetadata() {
@@ -12,7 +15,16 @@ export default async function LeadsPage() {
   const t = await getTranslations('leads');
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+      <PageHeader
+        title={t('title')}
+        description={t('sub')}
+        help={
+          <InfoTip label={t('helpLabel')} title={t('helpTitle')}>
+            <p>{t('helpBody')}</p>
+            <TierGuide />
+          </InfoTip>
+        }
+      />
       <LeadsView />
     </div>
   );

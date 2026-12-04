@@ -1,8 +1,8 @@
 'use client';
 
-import type { LeadListItem, LeadTier } from '@leadpilot/shared';
+import { translateReason, type LeadListItem, type LeadTier } from '@leadpilot/shared';
 import { Check, CheckCheck, SkipForward } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ErrorState, StateView } from '@/components/state-views';
@@ -26,6 +26,7 @@ const TIERS: LeadTier[] = ['HOT', 'WARM', 'COLD', 'JUNK'];
  */
 export function ReviewQueueView() {
   const t = useTranslations('review');
+  const language = useLocale() === 'vi' ? 'vi' : 'en';
   const message = useMessage();
   const queue = useLeads(WAITING, 'oldest');
   const review = useReviewLead();
@@ -182,7 +183,7 @@ export function ReviewQueueView() {
             ) : (
               <ul className="flex list-disc flex-col gap-1 pl-5">
                 {(detail.data?.latestScore?.reasons ?? []).map((reason) => (
-                  <li key={reason}>{reason}</li>
+                  <li key={reason}>{translateReason(reason, language)}</li>
                 ))}
               </ul>
             )}

@@ -30,7 +30,7 @@
     "nav": {
       "overview": "Overview",
       "leads": "Leads",
-      "review": "Review queue",
+      "review": "To check",
       "rules": "Routing rules",
       "settings": "Settings"
     },
@@ -94,9 +94,9 @@
         "make": "Make",
         "n8n": "n8n"
       },
-      "hot": "Hot",
-      "warm": "Warm",
-      "cold": "Cold",
+      "hot": "Contact now",
+      "warm": "Follow up",
+      "cold": "Low priority",
       "sample": {
         "name": "Lukas Becker",
         "role": "Head of Operations · Brightlane Logistics",
@@ -136,7 +136,7 @@
       "signIn": "Sign in",
       "signInInstead": "Sign in instead",
       "aside": {
-        "title": "Your first Hot lead, routed in about 10 minutes",
+        "title": "Know who to contact first, about 10 minutes after you sign up",
         "sub": "Four short steps after you sign up. Nothing to install, and no credit card.",
         "steps": {
           "s1": {
@@ -149,11 +149,11 @@
           },
           "s3": {
             "title": "Connect Slack or email",
-            "body": "Hear about Hot leads the moment they arrive."
+            "body": "Hear about leads to contact now the moment they arrive."
           },
           "s4": {
             "title": "Get leads where you work",
-            "body": "Hot leads are sent to Slack, Telegram or email."
+            "body": "Leads to contact now are sent to Slack, Telegram or email."
           }
         },
         "youGet": "What you’ll get",
@@ -337,28 +337,35 @@
     "loadMore": "Show more",
     "loadingMore": "Loading…",
     "statusName": {
-      "NEW": "New",
-      "PROCESSING": "Processing",
-      "NEEDS_REVIEW": "Needs review",
-      "SCORED": "Scored",
-      "ROUTED": "Handed off",
-      "FAILED": "Failed"
+      "NEW": "Just arrived",
+      "PROCESSING": "Being sorted",
+      "NEEDS_REVIEW": "Waiting for your check",
+      "SCORED": "Sorted",
+      "ROUTED": "Sent to your team",
+      "FAILED": "Couldn’t be sorted"
     },
     "count": "{count, plural, one {# lead} other {# leads}} shown",
     "submitted": "Sent {count} times",
     "possibleDuplicate": "Possible duplicate",
     "possibleDuplicateOf": "Same phone number as {who}, but a different email, so it was not merged.",
     "unknownLead": "an earlier lead",
-    "tier": "Rating",
-    "allTiers": "All ratings",
-    "colRating": "Rating",
+    "colRating": "Priority",
     "pager": {
       "label": "Pages of leads",
       "range": "Showing {from}–{to}",
       "prev": "Previous",
       "next": "Next",
       "size": "Per page"
-    }
+    },
+    "sub": "Everyone who contacted you, sorted by priority. Start with Contact now.",
+    "helpLabel": "What do the priorities mean?",
+    "helpTitle": "What the priorities mean",
+    "helpBody": "LeadPilot reads each new lead and gives it one of four priorities, so you know who to contact first.",
+    "scoreTipLabel": "What is the fit score?",
+    "scoreTipTitle": "Fit score, from 0 to 100",
+    "scoreTip": "The number next to the priority: how closely the lead matches the customer you described in Settings > Ideal customer. The higher, the better the match.",
+    "scoreTitle": "Fit score out of 100",
+    "scoreValue": "{score}/100"
   },
   "settingsTeam": {
     "title": "Team",
@@ -644,10 +651,19 @@
     "copyLabel": "Copy {what}"
   },
   "tiers": {
-    "HOT": "Hot",
-    "WARM": "Warm",
-    "COLD": "Cold",
-    "JUNK": "Junk"
+    "HOT": "Contact now",
+    "WARM": "Follow up",
+    "COLD": "Low priority",
+    "JUNK": "Spam",
+    "meaning": {
+      "HOT": "A strong match for who you sell to, and ready to talk. Reply today, ideally within the hour.",
+      "WARM": "A good match, but not in a hurry. Reply within a few days and keep in touch.",
+      "COLD": "Unlikely to buy soon. Look at it when you have time; there is no rush.",
+      "JUNK": "Spam, a fake contact or a test. Already set aside for you; nothing to do."
+    },
+    "count": "{count, plural, one {# lead} other {# leads}}",
+    "all": "All",
+    "filterLabel": "Show leads by priority"
   },
   "settingsIdeal": {
     "title": "Ideal customer",
@@ -682,14 +698,14 @@
   "leadDetail": {
     "back": "All leads",
     "unnamed": "No name",
-    "score": "{score} / 100",
+    "score": "Fit {score}/100",
     "unassigned": "Unassigned",
     "ownerIs": "Owner: {name}",
     "unknownOwner": "a team member",
-    "why": "Why it’s {tier}",
-    "unrated": "Not rated yet",
-    "unratedBody": "The AI rates each lead within a minute or so. Check back shortly.",
-    "ratedWithoutAi": "Rated by simple rules, not the AI: the AI budget was reached or the AI could not be used. You can ask for another look later.",
+    "why": "Why “{tier}”",
+    "unrated": "Not sorted yet",
+    "unratedBody": "LeadPilot gives each lead its priority within a minute or so. Check back shortly.",
+    "ratedWithoutAi": "Sorted by simple rules, not the AI: the AI limit was reached or the AI could not be used. You can ask for another look later.",
     "confidence": "How sure the AI is: {percent}%",
     "suggestedReply": "Suggested reply",
     "contact": "Contact",
@@ -704,12 +720,12 @@
     "unreachable": "We couldn’t read this company’s website.",
     "notLookedUp": "Not looked up yet.",
     "disagree": "Disagree with the AI?",
-    "disagreeBody": "Change the rating. Corrections like this are how the AI is checked.",
-    "setRating": "Set the rating to",
+    "disagreeBody": "Change the priority. Corrections like this are how the AI is checked.",
+    "setRating": "Change the priority to",
     "note": "Why? (optional)",
-    "saveRating": "Save rating",
+    "saveRating": "Save priority",
     "saving": "Saving…",
-    "saved": "Rating saved.",
+    "saved": "Priority saved.",
     "approve": "Looks right",
     "approved": "Approved.",
     "saveFailed": "Couldn’t save. Nothing was changed.",
@@ -723,10 +739,10 @@
       "possible_duplicate": "Possible duplicate: same phone number as another lead",
       "enriched": "Looked up {domain}",
       "enrichedFailed": "Could not read {domain}",
-      "scoredAi": "Rated {tier} ({score}) by the AI",
-      "scoredRules": "Rated {tier} ({score}) by simple rules",
-      "reviewedApprove": "A team member agreed with the rating",
-      "reviewedOverride": "A team member changed the rating to {tier}",
+      "scoredAi": "The AI set the priority to {tier} (fit {score}/100)",
+      "scoredRules": "Simple rules set the priority to {tier} (fit {score}/100)",
+      "reviewedApprove": "A team member agreed with the priority",
+      "reviewedOverride": "A team member changed the priority to {tier}",
       "other": "Update"
     },
     "loadTitle": "Couldn’t load this lead",
@@ -741,15 +757,15 @@
     "jobTitle": "Job title",
     "interest": "Interested in",
     "infoLevel": {
-      "limited": "Information: limited",
-      "enough": "Information: enough",
-      "rich": "Information: rich"
+      "limited": "Details: very little",
+      "enough": "Details: some",
+      "rich": "Details: complete"
     },
-    "infoHelp": "How much this lead told us, from the company, what they wrote, budget, timeline, job title and the company website. With limited information a lead is never rated Hot.",
+    "infoHelp": "How much this lead told us: company, message, budget, timeline, job title and company website. With very little, a lead is never put in Contact now.",
     "reviewReasons": {
-      "limited_info": "There is too little information to rate this lead reliably, so it needs a human look.",
-      "low_confidence": "The AI was not sure about this rating, so it needs a human look.",
-      "rated_without_ai": "It was rated by simple rules, not by the AI, so it needs a human look."
+      "limited_info": "There is too little information to be sure of the priority, so a person should look.",
+      "low_confidence": "The AI was not sure about the priority, so a person should look.",
+      "rated_without_ai": "It was sorted by simple rules, not by the AI, so a person should look."
     },
     "outcome": {
       "title": "How did it end?",
@@ -759,7 +775,7 @@
       "clear": "Clear",
       "setBy": "Set by {name} {when}",
       "setByUnknown": "Set by a team member {when}",
-      "badHelp": "A bad lead is not a real lead (spam, wrong person). It becomes Junk and the AI is checked against it.",
+      "badHelp": "A bad lead is not a real lead (spam, wrong person). It moves to Spam and the AI is checked against it.",
       "saved": "Saved.",
       "failed": "Couldn’t save. Nothing was changed."
     },
@@ -767,35 +783,35 @@
     "activityLess": "Show fewer"
   },
   "review": {
-    "title": "Review queue",
-    "sub": "Leads the AI wasn’t sure about. Check each one: confirm the rating or change it.",
-    "waiting": "Waiting for review",
+    "title": "To check",
+    "sub": "Leads the AI wasn’t sure about. For each one, say if the priority is right or pick another. It takes a few seconds.",
+    "waiting": "Waiting for you",
     "reviewedCount": "{count} reviewed in this session",
     "suggestion": "The AI suggests",
     "confidence": "How sure the AI is: {percent}%",
     "signals": "What it weighed",
     "details": "The lead’s own details",
     "website": "Company website",
-    "approve": "Approve",
-    "setTier": "Or set the rating",
+    "approve": "Looks right",
+    "setTier": "Or pick another priority",
     "skip": "Skip",
-    "keys": "Keys: A approve · 1–4 set the rating · S skip",
+    "keys": "Keys: A looks right · 1–4 pick a priority · S skip",
     "note": "Note for the AI checks (optional)",
     "done": "Saved.",
     "failed": "Couldn’t save. Nothing was changed.",
     "conflict": "Someone already reviewed this lead.",
     "emptyTitle": "You’re all caught up",
-    "emptyBody": "No leads are waiting for review.",
-    "loadTitle": "Couldn’t load the review queue",
+    "emptyBody": "Nothing is waiting for your check.",
+    "loadTitle": "Couldn’t load the leads to check",
     "loadBody": "Check your connection and try again.",
     "retry": "Try again",
     "open": "Open lead",
     "reasonTitle": "Why it is here",
     "help": {
       "title": "How this page works",
-      "why": "These are leads the AI was not sure about, or that told us too little. A person checks them before they are handed over.",
-      "approve": "Approve: you agree with the AI’s rating. The lead is then handed over by your routing rules (Slack, Telegram, email).",
-      "rating": "Set the rating: you disagree. Pick Hot, Warm, Cold or Junk; your choice is final and helps measure the AI.",
+      "why": "These are leads the AI was not sure about, or that told us too little. You check them before they are sent to your team.",
+      "approve": "Looks right: you agree with the AI. The lead is then sent to your team by your routing rules (Slack, Telegram, email).",
+      "rating": "Pick another priority: you disagree. Choose Contact now, Follow up, Low priority or Spam; your choice is final and helps measure the AI.",
       "skip": "Skip: look at another lead first. The skipped lead stays in the queue and comes back at the end of this session."
     },
     "skipOnly": "Skip is off because this is the only lead waiting.",
@@ -818,7 +834,7 @@
     "orderHelp": "Rules are checked from the top. The first one that matches decides, except rules marked “Always runs”.",
     "empty": {
       "title": "No rules yet",
-      "body": "Without rules, leads are rated but nobody is assigned or told. Add a rule to send Hot leads to your team.",
+      "body": "Without rules, leads are sorted but nobody is assigned or told. Add a rule to send leads to contact now to your team.",
       "cta": "Add your first rule"
     },
     "groupsNote": "This rule uses groups inside groups, which the editor can’t show yet. You can still switch it on or off, move it or delete it.",
@@ -839,8 +855,8 @@
     "no": "No",
     "cond": "{field} {op} {value}",
     "field": {
-      "score": "Score",
-      "tier": "Tier",
+      "score": "Fit score",
+      "tier": "Priority",
       "country": "Country",
       "source": "Source",
       "industry": "Industry",
@@ -951,7 +967,7 @@
     "retry": "Try again",
     "email": {
       "title": "Email",
-      "body": "Hot lead alerts are sent by email from LeadPilot. Nothing to connect.",
+      "body": "Alerts for leads to contact now are sent by email from LeadPilot. Nothing to connect.",
       "always": "Always on"
     },
     "type": {
@@ -1034,7 +1050,7 @@
     "type": {
       "assign": "Assigned an owner",
       "tag": "Added a tag",
-      "email": "Emailed the Hot lead alert",
+      "email": "Emailed the “contact now” alert",
       "slack": "Sent to Slack",
       "telegram": "Sent to Telegram",
       "webhook": "Sent to another tool",
@@ -1053,7 +1069,7 @@
   },
   "overview": {
     "title": "Overview",
-    "sub": "What LeadPilot did for you in the last 30 days.",
+    "sub": "Who to contact first, and what LeadPilot did for you in the last 30 days.",
     "loading": "Loading the numbers",
     "loadTitle": "Couldn’t load the overview",
     "loadBody": "The server didn’t respond. Nothing has been lost. Try again in a moment.",
@@ -1066,16 +1082,15 @@
     "kpiLabel": "Key numbers",
     "kpi": {
       "leads": "Leads received",
-      "leadsHelp": "{rated} rated so far",
-      "junk": "Junk filtered out",
+      "leadsHelp": "{rated} already sorted by priority",
+      "junk": "Spam set aside",
       "junkHelp": "Spam and fake contacts your team never has to look at",
-      "time": "Time to first rating",
-      "timeHelp": "The typical time from a lead arriving to its rating"
+      "time": "Time to sort a lead",
+      "timeHelp": "Typical time from a lead arriving to getting its priority"
     },
-    "tiers": "Leads by rating",
-    "openLeads": "Open the leads list",
-    "info": "How much leads told us",
-    "infoHelp": "Leads that say little are rated with less confidence and never rated Hot.",
+    "tiers": "Your leads by priority",
+    "info": "How complete the details are",
+    "infoHelp": "The more a lead tells you (company, budget, timeline, message), the surer the priority. With very little, a lead is never put in Contact now.",
     "time": {
       "seconds": "{n, plural, one {# second} other {# seconds}}",
       "minutes": "{n, plural, one {# minute} other {# minutes}}",
@@ -1083,17 +1098,22 @@
       "days": "{n, plural, one {# day} other {# days}}"
     },
     "live": "Live",
-    "traffic": "Leads per day",
-    "trafficHelp": "The last 14 days, split by rating.",
+    "traffic": "New leads per day",
+    "trafficHelp": "The last 14 days, by priority.",
     "trafficTable": "Leads per day for the last 14 days",
     "day": "Day",
-    "unrated": "Not rated yet",
+    "unrated": "Not sorted yet",
     "total": "Total",
-    "radar": "On the radar",
-    "radarHelp": "The newest Hot leads: they need a person.",
-    "radarEmpty": "No Hot lead in the last 30 days.",
+    "radar": "Contact these first",
+    "radarHelp": "The newest leads in Contact now. Open one to see why and how to reply.",
+    "radarEmpty": "Nobody to contact urgently in the last 30 days.",
     "noName": "Unnamed lead",
-    "score": "{score}/100"
+    "score": "{score}/100",
+    "tiersHelp": "What each priority means. Open one to see those leads.",
+    "openContactNow": "See all leads to contact now",
+    "scoreTipLabel": "What is the fit score?",
+    "scoreTipTitle": "Fit score, from 0 to 100",
+    "scoreTip": "How closely a lead matches the customer you described in Settings > Ideal customer. The higher, the better the match. It decides the priority."
   },
   "getStarted": {
     "title": "Get started",
@@ -1122,7 +1142,7 @@
     "signIn": "Sign in",
     "hero": {
       "title": "Only the leads worth a call, in the tools you already use.",
-      "sub": "LeadPilot reads every new lead, filters out spam and fake contacts, rates the rest Hot, Warm or Cold with the reasons, and sends the good ones to Slack, Telegram or email. Your team keeps working the way it does today.",
+      "sub": "LeadPilot reads every new lead, sets spam and fake contacts aside, and tells you who to contact now, who to follow up and who can wait, with the reasons. The best ones go straight to Slack, Telegram or email.",
       "create": "Create a workspace",
       "demo": "Explore the demo workspace",
       "kicker": "Lead control tower · on watch 24/7"
@@ -1134,20 +1154,20 @@
         "body": "From your website form, Zapier, Make or n8n. Each lead is cleaned and checked for duplicates."
       },
       "rate": {
-        "title": "The AI filters and rates",
-        "body": "Spam and fakes are filtered out. The rest get a rating and plain reasons. When the AI is unsure, a person checks it first."
+        "title": "The AI sorts them",
+        "body": "Spam and fakes are set aside. Everyone else gets a priority and plain reasons. When the AI is unsure, a person checks it first."
       },
       "handover": {
         "title": "Good leads are handed over",
-        "body": "Hot leads go to your Slack channel, Telegram chat or inbox within seconds. No new tool for your sales team to learn."
+        "body": "Leads to contact now reach your Slack channel, Telegram chat or inbox within seconds. No new tool for your sales team to learn."
       }
     },
     "sample": {
       "title": "What you receive",
-      "body": "Not a raw list: a rating, the reasons for it and where it was sent. This is a made-up example.",
-      "cardLabel": "A sample rated lead",
+      "body": "Not a raw list: a priority, the reasons for it and where it was sent. This is a made-up example.",
+      "cardLabel": "A sample sorted lead",
       "name": "Mia Tran",
-      "tier": "Hot",
+      "tier": "Contact now",
       "score": "90 out of 100",
       "company": "Head of Logistics · Acme Logistics · United States",
       "r1": "Asked for a demo and says the budget is approved.",
@@ -1170,7 +1190,7 @@
     "legalPrivacy": "Privacy Policy",
     "legalTerms": "Terms of Service",
     "radar": {
-      "label": "An example radar: new leads show up as blips, Hot ones in amber, spam crossed out.",
+      "label": "An example radar: new leads show up as blips, the ones to contact now in amber, spam crossed out.",
       "caption": "Example: one morning of leads",
       "hot": "HOT 92",
       "warm": "WARM 64",
@@ -1178,8 +1198,8 @@
       "spam": "SPAM",
       "sweep": "Scanning",
       "in": "In",
-      "hot2": "Hot",
-      "junk": "Junk"
+      "hot2": "Contact now",
+      "junk": "Spam"
     }
   },
   "publicForm": {
@@ -1398,6 +1418,32 @@
         "title": "Changes, ending and liability",
         "body": "We may update these terms and will say so in the service when it matters. You can stop at any time and delete your workspace. We may suspend a workspace that breaks these terms. The service is provided as it is, without promises about uptime or results, and our liability is limited as far as the law allows."
       }
+    }
+  },
+  "guide": {
+    "quickStart": {
+      "title": "Start here: how LeadPilot helps you",
+      "sub": "You get many contacts, but only some are worth your time. LeadPilot sorts them so you know who to contact first.",
+      "steps": {
+        "arrive": {
+          "title": "People contact you",
+          "body": "Every form on your website or ads sends its contacts here, into one list."
+        },
+        "sort": {
+          "title": "LeadPilot sorts them",
+          "body": "Spam is set aside. Everyone else gets a priority (Contact now, Follow up or Low priority) with the reasons."
+        },
+        "contact": {
+          "title": "You contact the right people first",
+          "body": "Start with Contact now. When the AI is unsure, it asks you in To check."
+        }
+      },
+      "ctaContact": "See the {count} to contact now",
+      "ctaLeads": "Open your leads",
+      "ctaCheck": "Check the {count} the AI is unsure about",
+      "gotIt": "Got it, hide this",
+      "hide": "Hide the guide",
+      "show": "How it works"
     }
   }
 }

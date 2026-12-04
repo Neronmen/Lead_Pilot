@@ -91,22 +91,33 @@ for (const { id, url } of PAGES) {
 test.describe('Lead detail', () => {
   const t = en.leadDetail;
 
-  test('explains the rating in plain words, with the timeline newest first', async ({
+  test('shows the reasons in the reading language, even when they were written in the other', async ({
+    browser,
+  }) => {
+    const { context, page } = await open(browser, 'OWNER', 'dark', 'vi');
+    await page.goto(`${APP}/leads/${ANN}`);
+    // The mock stores this reason in English; the Vietnamese app translates it.
+    await expect(page.getByText('Dùng email của công ty.')).toBeVisible();
+    await expect(page.getByText('Uses a company email address.')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('explains the priority in plain words, with the timeline newest first', async ({
     browser,
   }) => {
     const { context, page } = await open(browser);
     await page.goto(`${APP}/leads/${ANN}`);
-    await expect(page.getByRole('heading', { name: 'Why it’s Hot' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Why “Contact now”' })).toBeVisible();
     await expect(page.getByText('Uses a company email address.')).toBeVisible();
     await expect(page.getByText('How sure the AI is: 91%')).toBeVisible();
     await expect(page.getByText(/When is a good time for a short call/)).toBeVisible();
-    const items = page.getByRole('listitem').filter({ hasText: /Rated|Looked up|Received/ });
+    const items = page.getByRole('listitem').filter({ hasText: /The AI set|Looked up|Received/ });
     await expect(items).toHaveText([
-      /Rated Hot \(88\) by the AI/,
+      /The AI set the priority to Contact now \(fit 88\/100\)/,
       /Looked up acme\.com/,
       /Received a submission/,
     ]);
-    // Nobody is told which AI rated the lead, or what it cost.
+    // Nobody is told which AI sorted the lead, or what it cost.
     await expect(page.getByText(/gemini|mock-1|claude|openai|gpt/i)).toHaveCount(0);
     await context.close();
   });
@@ -116,7 +127,7 @@ test.describe('Lead detail', () => {
   }) => {
     const { context, api, page } = await open(browser);
     await page.goto(`${APP}/leads/${ANN}`);
-    await page.getByLabel('Cold').check();
+    await page.getByLabel('Low priority').check();
     await page.getByLabel(t.note).fill('A student, not a buyer');
     await page.getByRole('button', { name: t.saveRating }).click();
     await expect(page.getByRole('status').filter({ hasText: t.saved })).toBeVisible();
@@ -168,7 +179,7 @@ test.describe('Lead detail', () => {
 
     const member = await open(browser, 'MEMBER');
     await member.page.goto(`${APP}/leads/${ANN}`);
-    await expect(member.page.getByRole('heading', { name: 'Why it’s Hot' })).toBeVisible();
+    await expect(member.page.getByRole('heading', { name: 'Why “Contact now”' })).toBeVisible();
     await member.context.close();
 
     const broken = await open(browser);
@@ -203,7 +214,7 @@ test.describe('Review queue', () => {
     await context.close();
   });
 
-  test('keys 1-4 set the rating, S skips, and typing in the note does not trigger keys', async ({
+  test('keys 1-4 pick a priority, S skips, and typing in the note does not trigger keys', async ({
     browser,
   }) => {
     const { context, api, page } = await open(browser);
@@ -216,7 +227,7 @@ test.describe('Review queue', () => {
       page.getByText('Skipped sam@gmail.com: it stays in the queue and comes back at the end.'),
     ).toBeVisible();
     await page.getByText(t.help.title).click();
-    await expect(page.getByText(/Approve: you agree with the AI/)).toBeVisible();
+    await expect(page.getByText(/Looks right: you agree with the AI/)).toBeVisible();
     await page.getByLabel(t.note).fill('as 1 2 3 4');
     expect(api.requests.some((r) => r.path.endsWith('/review'))).toBe(false);
     await page.getByLabel(t.note).blur();

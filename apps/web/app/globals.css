@@ -305,6 +305,16 @@
   transform-origin: center;
   animation: radar-ping 2.4s ease-out infinite;
 }
+@keyframes flow-line {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+/* Login picture: dashes that drift from the sources, through the AI, to the priorities. */
+.flow-line {
+  stroke-dasharray: 4 6;
+  animation: flow-line 1.6s linear infinite;
+}
 .live-dot {
   animation: live-dot 1.6s ease-in-out infinite;
 }

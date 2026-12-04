@@ -1,4 +1,4 @@
-import type { IcpRubric, ScoreOutput } from '@leadpilot/shared';
+import { reasonText, type IcpRubric, type ReasonId, type ScoreOutput } from '@leadpilot/shared';
 
 /** What scoring looks at about one lead. All of it is data from the outside world. */
 export interface ScoringInput {
@@ -96,7 +96,8 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   const text = haystack(input);
   const reasons: string[] = [];
   // The reasons are read by people, in the workspace's language.
-  const say = (en: string, vi: string) => (input.language === 'vi' ? vi : en);
+  const lang = input.language === 'vi' ? 'vi' : 'en';
+  const say = (id: ReasonId, value?: string) => reasonText(id, lang, value);
   let score = 25;
   let facts = 0;
 
@@ -115,10 +116,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
       isSpam: true,
       confidence: 0.9,
       reasons: [
-        say(
-          'The contact details look made up or like spam.',
-          'Thông tin liên hệ có vẻ bịa đặt hoặc là thư rác.',
-        ),
+        say('spam'),
       ],
       facts,
     };
@@ -128,21 +126,18 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     if (lead.isFreeMail) {
       score -= 5;
       reasons.push(
-        say(
-          'Uses a free email address, not a company one.',
-          'Dùng email miễn phí, không phải email công ty.',
-        ),
+        say('freeEmail'),
       );
     } else {
       score += 10;
       facts += 1;
-      reasons.push(say('Uses a company email address.', 'Dùng email của công ty.'));
+      reasons.push(say('companyEmail'));
     }
   }
   if (lead.company) {
     score += 5;
     facts += 1;
-    reasons.push(say(`Names a company (${lead.company}).`, `Có nêu công ty (${lead.company}).`));
+    reasons.push(say('namesCompany', lead.company));
   }
   if (lead.phone) {
     score += 3;
@@ -158,18 +153,12 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
       if (rubric.countries.includes(lead.country)) {
         score += 10;
         reasons.push(
-          say(
-            `Based in ${lead.country}, a country you target.`,
-            `Ở ${lead.country}, một quốc gia bạn nhắm tới.`,
-          ),
+          say('countryTarget', lead.country),
         );
       } else {
         score -= 10;
         reasons.push(
-          say(
-            `Based in ${lead.country}, outside the countries you target.`,
-            `Ở ${lead.country}, ngoài các quốc gia bạn nhắm tới.`,
-          ),
+          say('countryOutside', lead.country),
         );
       }
     }
@@ -178,7 +167,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   const industry = rubric.industries.find((name) => matches(name, text));
   if (industry) {
     score += 20;
-    reasons.push(say(`Looks like it works in ${industry}.`, `Có vẻ làm trong ngành ${industry}.`));
+    reasons.push(say('industry', industry));
   }
   if (input.company && input.company.text) facts += 1;
 
@@ -189,11 +178,8 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     score += 20;
     reasons.push(
       signal
-        ? say(`Shows a buying signal: ${signal}.`, `Có dấu hiệu muốn mua: ${signal}.`)
-        : say(
-            'Asks about price, a demo or a start date.',
-            'Hỏi giá, xin demo hoặc nêu ngày bắt đầu.',
-          ),
+        ? say('buyingSignal', signal)
+        : say('asksPrice'),
     );
     if (lead.budget) score += 5;
     if (lead.timeline && STRONG_INTENT.test(lead.timeline)) score += 5;
@@ -203,10 +189,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   if (onlyLooking) score = Math.min(score, 70);
   if (onlyLooking && WEAK_INTENT.test(said)) {
     reasons.push(
-      say(
-        'Only looking for now: no budget, no date.',
-        'Mới tìm hiểu: chưa có ngân sách, chưa có thời hạn.',
-      ),
+      say('onlyLooking'),
     );
   }
 
@@ -214,14 +197,14 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   if (dealBreaker) {
     score -= 50;
     reasons.push(
-      say(`Matches a deal-breaker: ${dealBreaker}.`, `Rơi vào điều loại trừ: ${dealBreaker}.`),
+      say('dealBreaker', dealBreaker),
     );
   }
 
   // Junk is for spam, fakes and deal-breakers. Anyone else who is a poor fit is Cold, not Junk.
   score = Math.max(dealBreaker ? 0 : 25, Math.min(100, score));
   if (reasons.length === 0) {
-    reasons.push(say('Not enough information to tell.', 'Chưa đủ thông tin để đánh giá.'));
+    reasons.push(say('notEnoughInfo'));
   }
   return {
     score,

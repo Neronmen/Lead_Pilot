@@ -30,7 +30,7 @@
     "nav": {
       "overview": "Tổng quan",
       "leads": "Khách tiềm năng",
-      "review": "Hàng chờ duyệt",
+      "review": "Cần kiểm tra",
       "rules": "Quy tắc phân bổ",
       "settings": "Cài đặt"
     },
@@ -94,9 +94,9 @@
         "make": "Make",
         "n8n": "n8n"
       },
-      "hot": "Nóng",
-      "warm": "Ấm",
-      "cold": "Lạnh",
+      "hot": "Liên hệ ngay",
+      "warm": "Nên theo dõi",
+      "cold": "Ưu tiên thấp",
       "sample": {
         "name": "Lukas Becker",
         "role": "Trưởng phòng Vận hành · Brightlane Logistics",
@@ -136,7 +136,7 @@
       "signIn": "Đăng nhập",
       "signInInstead": "Đăng nhập",
       "aside": {
-        "title": "Khách tiềm năng Nóng đầu tiên được phân bổ chỉ sau khoảng 10 phút",
+        "title": "Biết nên liên hệ ai trước, chỉ khoảng 10 phút sau khi đăng ký",
         "sub": "Bốn bước ngắn sau khi đăng ký. Không cần cài đặt, không cần thẻ tín dụng.",
         "steps": {
           "s1": {
@@ -149,11 +149,11 @@
           },
           "s3": {
             "title": "Kết nối Slack hoặc email",
-            "body": "Biết ngay khi có khách tiềm năng Nóng."
+            "body": "Biết ngay khi có khách cần liên hệ ngay."
           },
           "s4": {
             "title": "Nhận khách tiềm năng ngay nơi bạn làm việc",
-            "body": "Khách Nóng được gửi tới Slack, Telegram hoặc email."
+            "body": "Khách cần liên hệ ngay được gửi tới Slack, Telegram hoặc email."
           }
         },
         "youGet": "Bạn sẽ nhận được",
@@ -337,28 +337,35 @@
     "loadMore": "Xem thêm",
     "loadingMore": "Đang tải…",
     "statusName": {
-      "NEW": "Mới",
-      "PROCESSING": "Đang xử lý",
-      "NEEDS_REVIEW": "Cần xem lại",
-      "SCORED": "Đã chấm điểm",
-      "ROUTED": "Đã bàn giao",
-      "FAILED": "Lỗi"
+      "NEW": "Vừa đến",
+      "PROCESSING": "Đang phân loại",
+      "NEEDS_REVIEW": "Chờ bạn kiểm tra",
+      "SCORED": "Đã phân loại",
+      "ROUTED": "Đã gửi cho đội",
+      "FAILED": "Không phân loại được"
     },
     "count": "Đang hiển thị {count, plural, other {# khách tiềm năng}}",
     "submitted": "Đã gửi {count} lần",
     "possibleDuplicate": "Có thể trùng",
     "possibleDuplicateOf": "Cùng số điện thoại với {who} nhưng khác email, nên chưa được gộp.",
     "unknownLead": "một khách tiềm năng trước đó",
-    "tier": "Xếp hạng",
-    "allTiers": "Mọi hạng",
-    "colRating": "Xếp hạng",
+    "colRating": "Mức ưu tiên",
     "pager": {
       "label": "Các trang khách tiềm năng",
       "range": "Đang hiện {from}–{to}",
       "prev": "Trước",
       "next": "Sau",
       "size": "Mỗi trang"
-    }
+    },
+    "sub": "Tất cả người đã liên hệ với bạn, đã chia theo mức ưu tiên. Hãy bắt đầu với nhóm Liên hệ ngay.",
+    "helpLabel": "Các mức ưu tiên nghĩa là gì?",
+    "helpTitle": "Ý nghĩa các mức ưu tiên",
+    "helpBody": "LeadPilot đọc từng khách mới và gắn một trong bốn mức ưu tiên, để bạn biết nên liên hệ ai trước.",
+    "scoreTipLabel": "Điểm phù hợp là gì?",
+    "scoreTipTitle": "Điểm phù hợp, từ 0 đến 100",
+    "scoreTip": "Con số cạnh mức ưu tiên: khách giống bao nhiêu so với khách hàng lý tưởng bạn mô tả trong Cài đặt > Khách hàng lý tưởng. Càng cao càng phù hợp.",
+    "scoreTitle": "Điểm phù hợp trên 100",
+    "scoreValue": "{score}/100 điểm"
   },
   "settingsTeam": {
     "title": "Đội ngũ",
@@ -644,10 +651,19 @@
     "copyLabel": "Sao chép {what}"
   },
   "tiers": {
-    "HOT": "Nóng",
-    "WARM": "Ấm",
-    "COLD": "Lạnh",
-    "JUNK": "Rác"
+    "HOT": "Liên hệ ngay",
+    "WARM": "Nên theo dõi",
+    "COLD": "Ưu tiên thấp",
+    "JUNK": "Spam",
+    "meaning": {
+      "HOT": "Rất hợp với khách bạn muốn bán và đang sẵn sàng trao đổi. Hãy liên hệ trong hôm nay, tốt nhất là trong vòng 1 giờ.",
+      "WARM": "Khá phù hợp nhưng chưa gấp. Hãy liên hệ trong vài ngày tới và giữ liên lạc.",
+      "COLD": "Khó mua trong thời gian tới. Xem khi rảnh, không cần vội.",
+      "JUNK": "Thư rác, liên hệ giả hoặc dữ liệu thử. Đã được để riêng, bạn không cần làm gì."
+    },
+    "count": "{count} khách",
+    "all": "Tất cả",
+    "filterLabel": "Lọc khách theo mức ưu tiên"
   },
   "settingsIdeal": {
     "title": "Khách hàng lý tưởng",
@@ -682,14 +698,14 @@
   "leadDetail": {
     "back": "Tất cả khách tiềm năng",
     "unnamed": "Chưa có tên",
-    "score": "{score} / 100",
+    "score": "Phù hợp {score}/100",
     "unassigned": "Chưa có người phụ trách",
     "ownerIs": "Người phụ trách: {name}",
     "unknownOwner": "một thành viên",
-    "why": "Vì sao là {tier}",
-    "unrated": "Chưa được xếp hạng",
-    "unratedBody": "AI xếp hạng mỗi khách tiềm năng trong khoảng một phút. Hãy quay lại sau.",
-    "ratedWithoutAi": "Được xếp hạng bằng quy tắc đơn giản, không phải AI: đã hết ngân sách AI hoặc không dùng được AI. Bạn có thể nhờ xem lại sau.",
+    "why": "Vì sao xếp “{tier}”",
+    "unrated": "Chưa phân loại",
+    "unratedBody": "LeadPilot gắn mức ưu tiên cho mỗi khách trong khoảng một phút. Hãy quay lại sau.",
+    "ratedWithoutAi": "Được phân loại bằng quy tắc đơn giản, không phải AI: đã chạm giới hạn AI hoặc không dùng được AI. Bạn có thể nhờ xem lại sau.",
     "confidence": "Mức chắc chắn của AI: {percent}%",
     "suggestedReply": "Gợi ý trả lời",
     "contact": "Liên hệ",
@@ -704,12 +720,12 @@
     "unreachable": "Không đọc được website của công ty này.",
     "notLookedUp": "Chưa tra cứu.",
     "disagree": "Không đồng ý với AI?",
-    "disagreeBody": "Hãy đổi xếp hạng. Những chỉnh sửa như vậy giúp kiểm tra độ chính xác của AI.",
-    "setRating": "Đặt xếp hạng là",
+    "disagreeBody": "Hãy đổi mức ưu tiên. Những chỉnh sửa như vậy giúp kiểm tra độ chính xác của AI.",
+    "setRating": "Đổi mức ưu tiên thành",
     "note": "Vì sao? (không bắt buộc)",
-    "saveRating": "Lưu xếp hạng",
+    "saveRating": "Lưu mức ưu tiên",
     "saving": "Đang lưu…",
-    "saved": "Đã lưu xếp hạng.",
+    "saved": "Đã lưu mức ưu tiên.",
     "approve": "Đúng rồi",
     "approved": "Đã duyệt.",
     "saveFailed": "Không lưu được. Chưa có gì thay đổi.",
@@ -723,10 +739,10 @@
       "possible_duplicate": "Có thể trùng: cùng số điện thoại với một khách tiềm năng khác",
       "enriched": "Đã tra cứu {domain}",
       "enrichedFailed": "Không đọc được {domain}",
-      "scoredAi": "AI xếp hạng {tier} ({score})",
-      "scoredRules": "Quy tắc đơn giản xếp hạng {tier} ({score})",
-      "reviewedApprove": "Một thành viên đồng ý với xếp hạng",
-      "reviewedOverride": "Một thành viên đổi xếp hạng thành {tier}",
+      "scoredAi": "AI đặt mức ưu tiên {tier} (phù hợp {score}/100)",
+      "scoredRules": "Quy tắc đơn giản đặt mức ưu tiên {tier} (phù hợp {score}/100)",
+      "reviewedApprove": "Một thành viên đồng ý với mức ưu tiên",
+      "reviewedOverride": "Một thành viên đổi mức ưu tiên thành {tier}",
       "other": "Cập nhật"
     },
     "loadTitle": "Không tải được khách tiềm năng này",
@@ -741,15 +757,15 @@
     "jobTitle": "Chức danh",
     "interest": "Quan tâm đến",
     "infoLevel": {
-      "limited": "Thông tin: ít",
-      "enough": "Thông tin: đủ",
-      "rich": "Thông tin: nhiều"
+      "limited": "Thông tin: rất ít",
+      "enough": "Thông tin: vừa đủ",
+      "rich": "Thông tin: đầy đủ"
     },
-    "infoHelp": "Khách tiềm năng này cho biết bao nhiêu, tính từ công ty, lời nhắn, ngân sách, thời gian, chức danh và website công ty. Khi thông tin ít, khách tiềm năng không bao giờ được xếp hạng Nóng.",
+    "infoHelp": "Khách cho biết bao nhiêu: công ty, lời nhắn, ngân sách, thời gian, chức danh và website công ty. Khi có rất ít thông tin, khách không bao giờ được xếp vào Liên hệ ngay.",
     "reviewReasons": {
-      "limited_info": "Thông tin quá ít để xếp hạng đáng tin cậy, nên cần một người xem lại.",
-      "low_confidence": "AI không chắc về xếp hạng này, nên cần một người xem lại.",
-      "rated_without_ai": "Được xếp hạng bằng quy tắc đơn giản, không phải AI, nên cần một người xem lại."
+      "limited_info": "Thông tin quá ít để chắc chắn về mức ưu tiên, nên cần một người xem lại.",
+      "low_confidence": "AI chưa chắc về mức ưu tiên này, nên cần một người xem lại.",
+      "rated_without_ai": "Khách được phân loại bằng quy tắc đơn giản, không phải AI, nên cần một người xem lại."
     },
     "outcome": {
       "title": "Kết quả ra sao?",
@@ -759,7 +775,7 @@
       "clear": "Xóa",
       "setBy": "{name} đặt {when}",
       "setByUnknown": "Một thành viên đặt {when}",
-      "badHelp": "Khách không thật là spam hoặc sai người. Khách này sẽ thành Rác và AI được kiểm tra theo đó.",
+      "badHelp": "Khách không thật (spam, sai người). Khách này sẽ chuyển sang Spam và AI được kiểm tra theo đó.",
       "saved": "Đã lưu.",
       "failed": "Không lưu được. Chưa có gì thay đổi."
     },
@@ -767,35 +783,35 @@
     "activityLess": "Thu gọn"
   },
   "review": {
-    "title": "Hàng chờ duyệt",
-    "sub": "Những khách tiềm năng AI chưa chắc chắn. Hãy xem từng người: xác nhận hoặc đổi xếp hạng.",
-    "waiting": "Đang chờ duyệt",
+    "title": "Cần kiểm tra",
+    "sub": "Những khách AI chưa chắc. Với mỗi khách, hãy xác nhận mức ưu tiên đúng hay chọn mức khác. Chỉ mất vài giây.",
+    "waiting": "Đang chờ bạn",
     "reviewedCount": "{count, plural, other {# đã duyệt}} trong phiên này",
-    "suggestion": "AI gợi ý",
+    "suggestion": "AI đề xuất",
     "confidence": "Mức chắc chắn của AI: {percent}%",
     "signals": "AI đã cân nhắc",
     "details": "Thông tin của chính khách tiềm năng",
     "website": "Website công ty",
-    "approve": "Duyệt",
-    "setTier": "Hoặc đặt xếp hạng",
+    "approve": "Đúng rồi",
+    "setTier": "Hoặc chọn mức khác",
     "skip": "Bỏ qua",
-    "keys": "Phím tắt: A duyệt · 1–4 đặt xếp hạng · S bỏ qua",
+    "keys": "Phím tắt: A đúng rồi · 1–4 chọn mức · S bỏ qua",
     "note": "Ghi chú cho việc kiểm tra AI (không bắt buộc)",
     "done": "Đã lưu.",
     "failed": "Không lưu được. Chưa có gì thay đổi.",
     "conflict": "Đã có người duyệt khách tiềm năng này.",
     "emptyTitle": "Bạn đã xem hết",
-    "emptyBody": "Không có khách tiềm năng nào đang chờ duyệt.",
-    "loadTitle": "Không tải được hàng chờ duyệt",
+    "emptyBody": "Không có khách nào đang chờ bạn kiểm tra.",
+    "loadTitle": "Không tải được danh sách cần kiểm tra",
     "loadBody": "Hãy kiểm tra kết nối và thử lại.",
     "retry": "Thử lại",
     "open": "Mở khách tiềm năng",
     "reasonTitle": "Vì sao ở đây",
     "help": {
       "title": "Trang này dùng để làm gì",
-      "why": "Đây là những khách tiềm năng AI chưa chắc chắn, hoặc cung cấp quá ít thông tin. Một người kiểm tra trước khi bàn giao.",
-      "approve": "Duyệt: bạn đồng ý với xếp hạng của AI. Khách đó sẽ được bàn giao theo quy tắc phân bổ của bạn (Slack, Telegram, email).",
-      "rating": "Đặt xếp hạng: bạn không đồng ý. Chọn Nóng, Ấm, Lạnh hoặc Rác; lựa chọn của bạn là quyết định cuối và giúp đo độ chính xác của AI.",
+      "why": "Đây là những khách AI chưa chắc, hoặc cho biết quá ít thông tin. Bạn kiểm tra trước khi khách được gửi cho đội.",
+      "approve": "Đúng rồi: bạn đồng ý với AI. Khách sẽ được gửi cho đội theo quy tắc phân bổ của bạn (Slack, Telegram, email).",
+      "rating": "Chọn mức khác: bạn không đồng ý. Chọn Liên hệ ngay, Nên theo dõi, Ưu tiên thấp hoặc Spam; lựa chọn của bạn là quyết định cuối và giúp đo độ chính xác của AI.",
       "skip": "Bỏ qua: xem khách khác trước. Khách bị bỏ qua vẫn nằm trong hàng chờ và quay lại ở cuối phiên này."
     },
     "skipOnly": "Nút Bỏ qua đang tắt vì đây là khách duy nhất đang chờ.",
@@ -818,7 +834,7 @@
     "orderHelp": "Quy tắc được kiểm tra từ trên xuống. Quy tắc đầu tiên khớp sẽ quyết định, trừ các quy tắc “Luôn chạy”.",
     "empty": {
       "title": "Chưa có quy tắc nào",
-      "body": "Không có quy tắc thì khách tiềm năng vẫn được xếp hạng nhưng không ai được giao hay được báo. Hãy thêm quy tắc để gửi khách Nóng cho đội của bạn.",
+      "body": "Không có quy tắc thì khách vẫn được phân loại nhưng không ai được giao hay được báo. Hãy thêm quy tắc để gửi khách cần liên hệ ngay cho đội của bạn.",
       "cta": "Thêm quy tắc đầu tiên"
     },
     "groupsNote": "Quy tắc này dùng nhóm lồng trong nhóm mà trình chỉnh sửa chưa hiển thị được. Bạn vẫn có thể bật/tắt, di chuyển hoặc xóa nó.",
@@ -839,8 +855,8 @@
     "no": "Không",
     "cond": "{field} {op} {value}",
     "field": {
-      "score": "Điểm",
-      "tier": "Hạng",
+      "score": "Điểm phù hợp",
+      "tier": "Mức ưu tiên",
       "country": "Quốc gia",
       "source": "Nguồn",
       "industry": "Ngành",
@@ -951,7 +967,7 @@
     "retry": "Thử lại",
     "email": {
       "title": "Email",
-      "body": "Cảnh báo khách Nóng được gửi qua email từ LeadPilot. Không cần kết nối gì.",
+      "body": "Cảnh báo khách cần liên hệ ngay được gửi qua email từ LeadPilot. Không cần kết nối gì.",
       "always": "Luôn bật"
     },
     "type": {
@@ -1034,7 +1050,7 @@
     "type": {
       "assign": "Đã giao người phụ trách",
       "tag": "Đã gắn nhãn",
-      "email": "Đã gửi email cảnh báo khách Nóng",
+      "email": "Đã gửi email cảnh báo “liên hệ ngay”",
       "slack": "Đã gửi tới Slack",
       "telegram": "Đã gửi tới Telegram",
       "webhook": "Đã gửi tới công cụ khác",
@@ -1053,7 +1069,7 @@
   },
   "overview": {
     "title": "Tổng quan",
-    "sub": "LeadPilot đã làm gì cho bạn trong 30 ngày qua.",
+    "sub": "Nên liên hệ ai trước, và LeadPilot đã làm gì cho bạn trong 30 ngày qua.",
     "loading": "Đang tải số liệu",
     "loadTitle": "Không tải được trang tổng quan",
     "loadBody": "Máy chủ không phản hồi. Không có gì bị mất. Hãy thử lại sau giây lát.",
@@ -1065,17 +1081,16 @@
     },
     "kpiLabel": "Số liệu chính",
     "kpi": {
-      "leads": "Khách tiềm năng đã nhận",
-      "leadsHelp": "Đã xếp hạng {rated}",
-      "junk": "Rác đã lọc",
+      "leads": "Khách đã nhận",
+      "leadsHelp": "Đã phân loại {rated} khách",
+      "junk": "Spam đã loại",
       "junkHelp": "Thư rác và liên hệ giả mà đội của bạn không cần xem",
-      "time": "Thời gian đến khi xếp hạng",
-      "timeHelp": "Thời gian thường thấy từ lúc khách đến tới lúc được xếp hạng"
+      "time": "Thời gian phân loại",
+      "timeHelp": "Thời gian thường thấy từ lúc khách đến tới lúc có mức ưu tiên"
     },
-    "tiers": "Khách tiềm năng theo xếp hạng",
-    "openLeads": "Mở danh sách khách tiềm năng",
-    "info": "Khách cung cấp bao nhiêu thông tin",
-    "infoHelp": "Khách ít thông tin được xếp hạng kém chắc chắn hơn và không bao giờ được xếp Nóng.",
+    "tiers": "Khách theo mức ưu tiên",
+    "info": "Mức đầy đủ thông tin",
+    "infoHelp": "Khách cho biết càng nhiều (công ty, ngân sách, thời gian, lời nhắn) thì mức ưu tiên càng chắc chắn. Khi có rất ít thông tin, khách không bao giờ được xếp vào Liên hệ ngay.",
     "time": {
       "seconds": "{n} giây",
       "minutes": "{n} phút",
@@ -1083,17 +1098,22 @@
       "days": "{n} ngày"
     },
     "live": "Trực tiếp",
-    "traffic": "Khách đến mỗi ngày",
-    "trafficHelp": "14 ngày qua, chia theo xếp hạng.",
+    "traffic": "Khách mới mỗi ngày",
+    "trafficHelp": "14 ngày qua, theo mức ưu tiên.",
     "trafficTable": "Số khách tiềm năng mỗi ngày trong 14 ngày qua",
     "day": "Ngày",
-    "unrated": "Chưa xếp hạng",
+    "unrated": "Chưa phân loại",
     "total": "Tổng",
-    "radar": "Trên radar",
-    "radarHelp": "Khách Nóng mới nhất: cần người liên hệ.",
-    "radarEmpty": "Không có khách Nóng nào trong 30 ngày qua.",
+    "radar": "Nên liên hệ trước",
+    "radarHelp": "Những khách mới nhất trong nhóm Liên hệ ngay. Mở để xem lý do và gợi ý trả lời.",
+    "radarEmpty": "Không có khách nào cần liên hệ gấp trong 30 ngày qua.",
     "noName": "Khách chưa có tên",
-    "score": "{score} điểm"
+    "score": "{score}/100 điểm",
+    "tiersHelp": "Ý nghĩa của từng mức. Bấm vào để xem các khách đó.",
+    "openContactNow": "Xem tất cả khách cần liên hệ ngay",
+    "scoreTipLabel": "Điểm phù hợp là gì?",
+    "scoreTipTitle": "Điểm phù hợp, từ 0 đến 100",
+    "scoreTip": "Khách giống bao nhiêu so với khách hàng lý tưởng bạn mô tả trong Cài đặt > Khách hàng lý tưởng. Càng cao càng phù hợp. Điểm này quyết định mức ưu tiên."
   },
   "getStarted": {
     "title": "Bắt đầu",
@@ -1122,7 +1142,7 @@
     "signIn": "Đăng nhập",
     "hero": {
       "title": "Chỉ những khách tiềm năng đáng gọi, ngay trong công cụ bạn đang dùng.",
-      "sub": "LeadPilot đọc từng khách tiềm năng mới, lọc thư rác và liên hệ giả, xếp phần còn lại thành Nóng, Ấm hoặc Lạnh kèm lý do, rồi gửi khách tốt tới Slack, Telegram hoặc email. Đội của bạn vẫn làm việc như hiện nay.",
+      "sub": "LeadPilot đọc từng khách mới, để riêng spam và liên hệ giả, rồi cho bạn biết ai cần liên hệ ngay, ai nên theo dõi và ai có thể chờ, kèm lý do. Khách tốt nhất được gửi thẳng tới Slack, Telegram hoặc email.",
       "create": "Tạo không gian làm việc",
       "demo": "Khám phá không gian làm việc demo",
       "kicker": "Đài kiểm soát khách tiềm năng · trực 24/7"
@@ -1134,20 +1154,20 @@
         "body": "Từ biểu mẫu trên website, Zapier, Make hoặc n8n. Mỗi khách được làm sạch và kiểm tra trùng lặp."
       },
       "rate": {
-        "title": "AI lọc và xếp hạng",
-        "body": "Thư rác và liên hệ giả bị lọc đi. Phần còn lại được xếp hạng kèm lý do dễ hiểu. Khi AI chưa chắc, sẽ có người kiểm tra trước."
+        "title": "AI phân loại giúp bạn",
+        "body": "Spam và liên hệ giả được để riêng. Những người còn lại có mức ưu tiên kèm lý do dễ hiểu. Khi AI chưa chắc, sẽ có người kiểm tra trước."
       },
       "handover": {
         "title": "Khách tốt được bàn giao",
-        "body": "Khách Nóng đến kênh Slack, cuộc trò chuyện Telegram hoặc hộp thư của bạn trong vài giây. Đội bán hàng không phải học thêm công cụ mới."
+        "body": "Khách cần liên hệ ngay đến kênh Slack, cuộc trò chuyện Telegram hoặc hộp thư của bạn trong vài giây. Đội bán hàng không phải học thêm công cụ mới."
       }
     },
     "sample": {
       "title": "Bạn nhận được gì",
-      "body": "Không phải một danh sách thô: có xếp hạng, lý do và nơi đã gửi. Đây là ví dụ giả.",
-      "cardLabel": "Một khách tiềm năng mẫu đã xếp hạng",
+      "body": "Không phải một danh sách thô: có mức ưu tiên, lý do và nơi đã gửi. Đây là ví dụ giả.",
+      "cardLabel": "Một khách mẫu đã được phân loại",
       "name": "Mia Tran",
-      "tier": "Nóng",
+      "tier": "Liên hệ ngay",
       "score": "90 trên 100",
       "company": "Trưởng bộ phận Logistics · Acme Logistics · Hoa Kỳ",
       "r1": "Đã xin demo và nói rằng ngân sách đã được duyệt.",
@@ -1170,7 +1190,7 @@
     "legalPrivacy": "Chính sách quyền riêng tư",
     "legalTerms": "Điều khoản dịch vụ",
     "radar": {
-      "label": "Radar minh hoạ: khách mới hiện thành chấm sáng, khách Nóng màu hổ phách, thư rác bị gạch bỏ.",
+      "label": "Radar minh hoạ: khách mới hiện thành chấm sáng, khách cần liên hệ ngay màu hổ phách, spam bị gạch bỏ.",
       "caption": "Ví dụ: khách đến trong một buổi sáng",
       "hot": "NÓNG 92",
       "warm": "ẤM 64",
@@ -1178,8 +1198,8 @@
       "spam": "RÁC",
       "sweep": "Đang quét",
       "in": "Đến",
-      "hot2": "Nóng",
-      "junk": "Rác"
+      "hot2": "Liên hệ ngay",
+      "junk": "Spam"
     }
   },
   "publicForm": {
@@ -1398,6 +1418,32 @@
         "title": "Thay đổi, chấm dứt và trách nhiệm",
         "body": "Chúng tôi có thể cập nhật các điều khoản này và sẽ thông báo trong dịch vụ khi điều đó quan trọng. Bạn có thể dừng bất cứ lúc nào và xoá không gian làm việc. Chúng tôi có thể tạm ngưng không gian làm việc vi phạm điều khoản. Dịch vụ được cung cấp nguyên trạng, không cam kết về thời gian hoạt động hay kết quả, và trách nhiệm của chúng tôi bị giới hạn trong phạm vi pháp luật cho phép."
       }
+    }
+  },
+  "guide": {
+    "quickStart": {
+      "title": "Bắt đầu từ đây: LeadPilot giúp bạn thế nào",
+      "sub": "Bạn nhận rất nhiều liên hệ, nhưng chỉ một số đáng để bỏ thời gian. LeadPilot phân loại giúp bạn để biết nên liên hệ ai trước.",
+      "steps": {
+        "arrive": {
+          "title": "Khách để lại thông tin",
+          "body": "Mọi biểu mẫu trên website hay quảng cáo của bạn đều gửi liên hệ về đây, gom vào một danh sách."
+        },
+        "sort": {
+          "title": "LeadPilot phân loại giúp bạn",
+          "body": "Spam được để riêng. Những người còn lại được gắn mức ưu tiên (Liên hệ ngay, Nên theo dõi hoặc Ưu tiên thấp) kèm lý do."
+        },
+        "contact": {
+          "title": "Bạn liên hệ đúng người trước",
+          "body": "Bắt đầu với nhóm Liên hệ ngay. Khi AI chưa chắc, AI sẽ nhờ bạn xem ở mục Cần kiểm tra."
+        }
+      },
+      "ctaContact": "Xem {count} khách cần liên hệ ngay",
+      "ctaLeads": "Mở danh sách khách",
+      "ctaCheck": "Kiểm tra {count} khách AI chưa chắc",
+      "gotIt": "Đã hiểu, ẩn hướng dẫn",
+      "hide": "Ẩn hướng dẫn",
+      "show": "Cách hoạt động"
     }
   }
 }

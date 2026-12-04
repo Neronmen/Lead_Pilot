@@ -2,26 +2,36 @@
 
 import type { LeadTier } from '@leadpilot/shared';
 import { useTranslations } from 'next-intl';
+import { TIER_LOOK } from '@/lib/leads/tiers';
 import { cn } from '@/lib/utils';
 
-const STYLE: Record<LeadTier, string> = {
-  HOT: 'bg-accent-soft text-accent-text border-accent-line',
-  WARM: 'bg-warm-bg text-warm border-warm/30',
-  COLD: 'bg-cold-bg text-cold border-cold/30',
-  JUNK: 'bg-junk-bg text-junk border-junk/30 line-through',
-};
-
-/** The tier as a pill. The text is always there: colour is never the only signal. */
-export function TierBadge({ tier, className }: { tier: LeadTier; className?: string }) {
+/**
+ * The priority as a pill: an icon, the name ("Contact now") and, on hover, what it means. The text is
+ * always there: colour is never the only signal.
+ */
+export function TierBadge({
+  tier,
+  size = 'sm',
+  className,
+}: {
+  tier: LeadTier;
+  /** `md` for headers such as the lead page. */
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
   const t = useTranslations('tiers');
+  const { icon: Icon, badge } = TIER_LOOK[tier];
   return (
     <span
+      title={t(`meaning.${tier}`)}
       className={cn(
-        'inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-xs font-medium whitespace-nowrap',
-        STYLE[tier],
+        'inline-flex shrink-0 items-center gap-1 rounded-full border font-medium whitespace-nowrap',
+        size === 'sm' ? 'h-5 px-2 text-xs' : 'h-7 px-2.5 text-[13px]',
+        badge,
         className,
       )}
     >
+      <Icon className={size === 'sm' ? 'size-3' : 'size-3.5'} aria-hidden />
       {t(tier)}
     </span>
   );

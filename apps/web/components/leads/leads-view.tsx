@@ -4,9 +4,11 @@ import type { LeadListItem, LeadStatus, LeadTier } from '@leadpilot/shared';
 import { ChevronLeft, ChevronRight, Plug, Search, SearchX, Users } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { canManage, useCurrentMe } from '@/components/app-shell/me-context';
 import { ErrorState, StateView } from '@/components/state-views';
+import { InfoTip } from '@/components/guide/info-tip';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,24 +16,38 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TierBadge } from './tier-badge';
+import { TierTabs } from './tier-tabs';
+import { parseTier } from '@/lib/leads/tiers';
 import { hasFilters, NO_FILTERS, useLeadsPage, type LeadFilters } from '@/lib/leads/use-leads';
 import { useSources } from '@/lib/sources/use-sources';
 import { cn } from '@/lib/utils';
 
 const STATUSES: LeadStatus[] = ['NEW', 'PROCESSING', 'NEEDS_REVIEW', 'SCORED', 'ROUTED', 'FAILED'];
 const SEARCH_DELAY_MS = 300;
-const TIERS: LeadTier[] = ['HOT', 'WARM', 'COLD', 'JUNK'];
 
 /**
- * The Leads list: newest first, 56 px rows, filters and search. Tier and score
- * columns arrive with scoring (M3); until then they are not shown at all.
+ * The Leads list: priority tabs first ("who do I call?"), then search and the finer filters, then
+ * the rows, newest first. The priority lives in the URL (`?tier=HOT`), so the Overview can link
+ * straight to "Contact now" and Back returns to the same view.
  */
 export function LeadsView() {
   const t = useTranslations('leads');
-  const tiers = useTranslations('tiers');
   const me = useCurrentMe();
   const admin = canManage(me.role);
-  const [filters, setFilters] = useState<LeadFilters>(NO_FILTERS);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  // Everything but the priority is local state; the priority is read from the URL every render.
+  const [local, setFilters] = useState<LeadFilters>(NO_FILTERS);
+  const filters: LeadFilters = { ...local, tier: parseTier(params.get('tier')) };
+
+  function setTier(tier: LeadTier | '') {
+    const next = new URLSearchParams(params.toString());
+    if (tier) next.set('tier', tier);
+    else next.delete('tier');
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
   // The search box updates at once; the request waits until typing pauses.
   const [typed, setTyped] = useState('');
   useEffect(() => {
@@ -62,10 +78,12 @@ export function LeadsView() {
   function clear() {
     setTyped('');
     setFilters(NO_FILTERS);
+    if (filters.tier) setTier('');
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <TierTabs value={filters.tier} onChange={setTier} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Label htmlFor="lead-search" className="sr-only">
@@ -97,21 +115,6 @@ export function LeadsView() {
             {STATUSES.map((status) => (
               <option key={status} value={status}>
                 {t(`statusName.${status}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Filter>
-        <Filter label={t('tier')}>
-          <NativeSelect
-            value={filters.tier}
-            onChange={(event) =>
-              setFilters({ ...filters, tier: event.target.value as LeadFilters['tier'] })
-            }
-          >
-            <option value="">{t('allTiers')}</option>
-            {TIERS.map((tier) => (
-              <option key={tier} value={tier}>
-                {tiers(tier)}
               </option>
             ))}
           </NativeSelect>
@@ -200,7 +203,14 @@ export function LeadsView() {
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
                   <Th first>{t('colLead')}</Th>
-                  <Th>{t('colRating')}</Th>
+                  <Th>
+                    <span className="inline-flex items-center gap-1.5">
+                      {t('colRating')}
+                      <InfoTip label={t('scoreTipLabel')} title={t('scoreTipTitle')}>
+                        <p>{t('scoreTip')}</p>
+                      </InfoTip>
+                    </span>
+                  </Th>
                   <Th>{t('colCompany')}</Th>
                   <Th>{t('colSource')}</Th>
                   <Th>{t('colStatus')}</Th>
@@ -311,7 +321,11 @@ function LeadRow({ lead, now }: { lead: LeadListItem; now: Date }) {
         {lead.tier ? (
           <span className="flex items-center gap-2">
             <TierBadge tier={lead.tier} />
-            <span className="text-muted-foreground tabular-nums">{lead.score}</span>
+            {lead.score === null ? null : (
+              <span className="text-muted-foreground tabular-nums" title={t('scoreTitle')}>
+                {t('scoreValue', { score: lead.score })}
+              </span>
+            )}
           </span>
         ) : (
           <span className="text-muted-foreground">{'–'}</span>

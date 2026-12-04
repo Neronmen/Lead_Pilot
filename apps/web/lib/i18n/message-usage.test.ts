@@ -67,6 +67,8 @@ const DYNAMIC: Record<string, string[]> = {
     'isFreeMail',
     'custom',
   ].map((f) => `routing.field.${f}`),
+  'tiers.meaning.${tier}': ['HOT', 'WARM', 'COLD', 'JUNK'].map((t) => `tiers.meaning.${t}`),
+  'auth.aside.chips.${id}': ['web', 'zapier', 'make', 'n8n'].map((c) => `auth.aside.chips.${c}`),
   'routing.op.${c.op}': ['is', 'is_not', 'at_least', 'at_most', 'in', 'contains'].map(
     (o) => `routing.op.${o}`,
   ),

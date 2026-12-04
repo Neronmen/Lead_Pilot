@@ -247,13 +247,17 @@ test.describe('Leads list', () => {
       t.colStatus,
       t.colAdded,
     ]);
-    // Ratings show with their tier name (colour is never the only signal).
-    await expect(page.getByRole('row').filter({ hasText: 'Ann Lee' })).toContainText('Hot');
-    await expect(page.getByRole('row').filter({ hasText: 'Tom Becker' })).toContainText('Failed');
+    // Priorities show with their name (colour is never the only signal).
+    await expect(page.getByRole('row').filter({ hasText: 'Ann Lee' })).toContainText('Contact now');
+    await expect(page.getByRole('row').filter({ hasText: 'Tom Becker' })).toContainText(
+      t.statusName.FAILED,
+    );
     await expect(page.getByRole('row').filter({ hasText: 'sam@gmail.com' })).toContainText(
       t.freeBadge,
     );
-    await expect(page.getByRole('row').filter({ hasText: 'Ann Lee' })).toContainText('Scored');
+    await expect(page.getByRole('row').filter({ hasText: 'Ann Lee' })).toContainText(
+      t.statusName.SCORED,
+    );
     await expect(page.getByRole('row').filter({ hasText: 'Ann Lee' })).toContainText(
       'Sent 3 times',
     );

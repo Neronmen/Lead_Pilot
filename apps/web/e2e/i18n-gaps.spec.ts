@@ -54,6 +54,9 @@ const SAME_IN_BOTH = new Set([
   'leadDetail.website',
   'sources.readiness.fields.email',
   'sources.readiness.fields.email',
+  // "Spam" is the word Vietnamese uses too.
+  'tiers.JUNK',
+  'landing.radar.junk',
 ]);
 
 test('every Vietnamese message differs from the English one (nothing left untranslated)', () => {

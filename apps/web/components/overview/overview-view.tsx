@@ -1,36 +1,44 @@
 'use client';
 
 import type { Overview } from '@leadpilot/shared';
-import { BarChart3, Flame } from 'lucide-react';
+import { BarChart3, PhoneCall } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { canManage, useCurrentMe } from '@/components/app-shell/me-context';
+import { InfoTip } from '@/components/guide/info-tip';
+import { QuickStart } from '@/components/guide/quick-start';
+import { TierGuide } from '@/components/guide/tier-guide';
 import { ErrorState, StateView } from '@/components/state-views';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NO_FILTERS, useLeadsPage } from '@/lib/leads/use-leads';
+import { leadsHref, TIER_LOOK, TIER_ORDER } from '@/lib/leads/tiers';
 import { toDuration, useOverview } from '@/lib/overview/use-overview';
 import { cn } from '@/lib/utils';
 import { GetStarted } from './get-started';
 
-const TIERS = ['HOT', 'WARM', 'COLD', 'JUNK'] as const;
 const LEVELS = ['rich', 'enough', 'limited'] as const;
+const TO_CHECK = { ...NO_FILTERS, status: 'NEEDS_REVIEW' as const };
 
-const TIER_BAR: Record<(typeof TIERS)[number], string> = {
-  HOT: 'bg-primary',
-  WARM: 'bg-warm',
-  COLD: 'bg-cold',
-  JUNK: 'bg-junk',
-};
-
-/** Overview: what LeadPilot did for you in the last 30 days (the proof of value). */
+/**
+ * Overview, in the order a newcomer needs it: what LeadPilot does and what to do next (the guide),
+ * setup that is still missing, who to contact first, then the numbers that prove it works.
+ */
 export function OverviewView() {
   const t = useTranslations('overview');
   const tiers = useTranslations('tiers');
   const me = useCurrentMe();
   const overview = useOverview();
+  const toCheck = useLeadsPage(TO_CHECK, undefined, 50);
 
   return (
     <div className="flex flex-col gap-4">
+      {overview.data && overview.data.leads > 0 ? (
+        <QuickStart
+          contactNow={overview.data.byTier.HOT}
+          toCheck={toCheck.data?.items.length ?? 0}
+        />
+      ) : null}
       {canManage(me.role) ? <GetStarted /> : null}
       {overview.isPending ? (
         <div className="grid gap-3 sm:grid-cols-3" role="status" aria-label={t('loading')}>
@@ -75,7 +83,6 @@ function Numbers({
   const levels = useTranslations('leadDetail.infoLevel');
   const duration =
     data.medianSecondsToFirstRating === null ? null : toDuration(data.medianSecondsToFirstRating);
-  const totalTier = TIERS.reduce((sum, tier) => sum + data.byTier[tier], 0);
   const totalLevel = LEVELS.reduce((sum, level) => sum + data.byInfoLevel[level], 0);
 
   return (
@@ -99,37 +106,24 @@ function Numbers({
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <Traffic data={data} tierLabel={tierLabel} />
+      <div className="grid gap-4 lg:grid-cols-2">
         <LatestHot items={data.latestHot} />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
         <section
           aria-labelledby="ov-tiers"
-          className="rounded-xl border border-border bg-card px-[18px] py-4"
+          className="flex flex-col gap-2 rounded-xl border border-border bg-card px-[18px] py-4"
         >
-          <h2 id="ov-tiers" className="label-caps text-muted-foreground">
-            {t('tiers')}
-          </h2>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {TIERS.map((tier) => (
-              <Bar
-                key={tier}
-                label={tierLabel(tier)}
-                count={data.byTier[tier]}
-                total={totalTier}
-                color={TIER_BAR[tier]}
-              />
-            ))}
-          </ul>
-          <Link
-            href="/leads"
-            className="mt-3 inline-block text-[13px] text-accent-text underline underline-offset-2"
-          >
-            {t('openLeads')}
-          </Link>
+          <div>
+            <h2 id="ov-tiers" className="text-[15px] font-semibold">
+              {t('tiers')}
+            </h2>
+            <p className="text-[13px] text-muted-foreground">{t('tiersHelp')}</p>
+          </div>
+          <TierGuide counts={data.byTier} linked />
         </section>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <Traffic data={data} tierLabel={tierLabel} />
 
         <section
           aria-labelledby="ov-info"
@@ -188,9 +182,12 @@ function Kpi({
   );
 }
 
-const DAY_PARTS = [...TIERS, 'unrated'] as const;
+const DAY_PARTS = [...TIER_ORDER, 'unrated'] as const;
 const DAY_COLOR: Record<(typeof DAY_PARTS)[number], string> = {
-  ...TIER_BAR,
+  HOT: TIER_LOOK.HOT.fill,
+  WARM: TIER_LOOK.WARM.fill,
+  COLD: TIER_LOOK.COLD.fill,
+  JUNK: TIER_LOOK.JUNK.fill,
   unrated: 'bg-border-strong',
 };
 
@@ -304,7 +301,7 @@ function Traffic({
   );
 }
 
-/** The newest Hot leads, each a link to its page: the ones that need a person now. */
+/** The newest "Contact now" leads, each a link to its page: the people to call first. */
 function LatestHot({ items }: { items: Overview['latestHot'] }) {
   const t = useTranslations('overview');
   const format = useFormatter();
@@ -315,39 +312,52 @@ function LatestHot({ items }: { items: Overview['latestHot'] }) {
       className="flex flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-4"
     >
       <div>
-        <h2 id="ov-radar" className="label-caps flex items-center gap-1.5 text-accent-text">
-          <Flame className="size-3.5" aria-hidden />
-          {t('radar')}
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="ov-radar" className="flex items-center gap-1.5 text-[15px] font-semibold">
+            <PhoneCall className="size-4 text-accent-text" aria-hidden />
+            {t('radar')}
+          </h2>
+          <InfoTip label={t('scoreTipLabel')} title={t('scoreTipTitle')}>
+            <p>{t('scoreTip')}</p>
+          </InfoTip>
+        </div>
         <p className="text-[13px] text-muted-foreground">{t('radarHelp')}</p>
       </div>
       {items.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t('radarEmpty')}</p>
       ) : (
-        <ul className="-mx-2 flex flex-col">
-          {items.map((lead) => (
-            <li key={lead.id}>
-              <Link
-                href={`/leads/${lead.id}`}
-                className="flex min-h-11 items-center gap-3 rounded-lg border-l-2 border-l-primary px-2 py-2 transition-colors hover:bg-hover"
-              >
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">{lead.name ?? t('noName')}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {[lead.company, format.relativeTime(new Date(lead.createdAt), now)]
-                      .filter(Boolean)
-                      .join(' · ')}
+        <>
+          <ul className="-mx-2 flex flex-col">
+            {items.map((lead) => (
+              <li key={lead.id}>
+                <Link
+                  href={`/leads/${lead.id}`}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border-l-2 border-l-primary px-2 py-2 transition-colors hover:bg-hover"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-sm font-medium">{lead.name ?? t('noName')}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {[lead.company, format.relativeTime(new Date(lead.createdAt), now)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
                   </span>
-                </span>
-                {lead.score === null ? null : (
-                  <span className="font-mono text-sm text-accent-text tabular-nums">
-                    {t('score', { score: lead.score })}
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  {lead.score === null ? null : (
+                    <span className="font-mono text-sm text-accent-text tabular-nums">
+                      {t('score', { score: lead.score })}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={leadsHref('HOT')}
+            className="text-[13px] text-accent-text underline underline-offset-2"
+          >
+            {t('openContactNow')}
+          </Link>
+        </>
       )}
     </section>
   );
