@@ -28,8 +28,12 @@ export async function LoginAside() {
     <>
       <div
         aria-hidden
-        className="relative h-[440px] overflow-hidden rounded-2xl border border-border bg-background"
+        className="relative h-[460px] overflow-hidden rounded-2xl border border-accent-line/60 bg-background shadow-[0_0_60px_-20px_var(--primary)]"
       >
+        {/* A faint grid and a glow behind the AI, so the picture has depth instead of a flat box. */}
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] bg-[size:32px_32px] opacity-40" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 size-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--accent-soft),transparent_70%)]" />
+
         <svg
           className="absolute inset-x-0 inset-y-4 h-[calc(100%-2rem)] w-full"
           viewBox="0 0 100 100"
@@ -41,8 +45,9 @@ export async function LoginAside() {
               key={`in-${i}`}
               className="flow-line"
               d={`M30 ${y} C40 ${y} 38 50 50 50`}
-              stroke="var(--border-strong)"
-              strokeWidth="1.5"
+              stroke="var(--muted-foreground)"
+              strokeOpacity="0.7"
+              strokeWidth="1.75"
               vectorEffect="non-scaling-stroke"
               style={{ animationDelay: `${i * 0.35}s` }}
             />
@@ -53,7 +58,7 @@ export async function LoginAside() {
               className="flow-line"
               d={`M50 50 C60 50 58 ${y} 66 ${y}`}
               stroke={TIER_STROKE[i]}
-              strokeWidth="1.5"
+              strokeWidth="2.25"
               vectorEffect="non-scaling-stroke"
               style={{ animationDelay: `${i * 0.35}s` }}
             />
@@ -66,19 +71,25 @@ export async function LoginAside() {
         <div className="absolute inset-y-4 left-[4%] flex w-[26%] min-w-0 flex-col">
           {SOURCES.map(({ id, icon: Icon }) => (
             <div key={id} className="flex flex-1 items-center">
-              <span className="flex w-full min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-[12px] text-foreground">
-                <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="flex w-full min-w-0 items-center gap-2.5 rounded-xl border border-border-strong bg-card px-3 py-2.5 text-[13px] font-medium text-foreground shadow-sm">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-raised text-accent-text">
+                  <Icon className="size-3.5" />
+                </span>
                 <span className="truncate">{t(`chips.${id}`)}</span>
               </span>
             </div>
           ))}
         </div>
 
-        <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2">
-          <span className="flex size-12 items-center justify-center rounded-full border border-accent-line bg-accent-soft text-accent-text shadow-[0_0_28px_var(--primary)]">
-            <Sparkles className="size-5" />
+        <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2.5">
+          <span className="relative flex size-14 items-center justify-center">
+            <span className="ai-ring absolute inset-0 rounded-full border border-primary" />
+            <span className="ai-ring absolute inset-0 rounded-full border border-primary [animation-delay:1.1s]" />
+            <span className="relative flex size-14 items-center justify-center rounded-full border border-accent-line bg-card text-accent-text shadow-[0_0_36px_var(--primary)]">
+              <Sparkles className="size-6" />
+            </span>
           </span>
-          <span className="rounded-md border border-accent-line bg-background px-2 py-[3px] font-mono text-[11px] tracking-[0.14em] whitespace-nowrap text-accent-text">
+          <span className="rounded-md border border-accent-line bg-background px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-accent-text">
             {t('gate')}
           </span>
         </div>
@@ -88,17 +99,17 @@ export async function LoginAside() {
             const look = TIER_LOOK[tier];
             return (
               <div key={tier} className="flex flex-1 items-center">
-                <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex min-w-0 flex-col gap-1">
                   <span
                     className={cn(
-                      'inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold',
+                      'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-semibold',
                       look.badge,
                     )}
                   >
-                    <look.icon className="size-3 shrink-0" />
+                    <look.icon className="size-3.5 shrink-0" />
                     {names[tier]}
                   </span>
-                  <span className="line-clamp-3 text-[11px] leading-snug text-muted-foreground">
+                  <span className="line-clamp-4 text-xs leading-snug text-foreground/80">
                     {tiers(`meaning.${tier}`)}
                   </span>
                 </span>
