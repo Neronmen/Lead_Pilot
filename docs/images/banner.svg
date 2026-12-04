@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="LeadPilot: the control tower for your leads">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f0d"/>
+      <stop offset="1" stop-color="#101613"/>
+    </linearGradient>
+    <radialGradient id="scope" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9ef01a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#9ef01a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9ef01a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#9ef01a" stop-opacity="0.35"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#96a59c" stroke-opacity="0.06"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="360" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="360" fill="url(#bg)"/>
+    <rect width="1200" height="360" fill="url(#grid)"/>
+
+    <!-- radar -->
+    <g transform="translate(930 180)">
+      <circle r="150" fill="url(#scope)"/>
+      <g fill="none" stroke="#2e3b35">
+        <circle r="50"/><circle r="100"/><circle r="150"/>
+        <path d="M0 -160V160M-160 0H160" stroke-dasharray="2 6"/>
+      </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
+        <path d="M0 0L-92 -118A150 150 0 0 1 0 -150Z" fill="url(#beam)"/>
+        <line x1="0" y1="0" x2="0" y2="-150" stroke="#9ef01a" stroke-width="1.5"/>
+      </g>
+      <g font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="12" letter-spacing="1">
+        <circle cx="78" cy="-62" r="10" fill="none" stroke="#ffb02e" stroke-width="1.5">
+          <animate attributeName="r" values="5;22" dur="2.4s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.9;0" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="78" cy="-62" r="5" fill="#ffb02e"/>
+        <text x="92" y="-58" fill="#ffc04d">HOT 92</text>
+        <circle cx="62" cy="96" r="4.5" fill="#ff9b73"/>
+        <text x="74" y="100" fill="#ff9b73">WARM 64</text>
+        <circle cx="-74" cy="38" r="4.5" fill="#9bbcd9"/>
+        <text x="-86" y="42" fill="#9bbcd9" text-anchor="end">COLD 31</text>
+        <g stroke="#8a978f" stroke-width="1.5"><path d="M-112 -84l14 14M-98 -84l-14 14"/></g>
+        <text x="-118" y="-73" fill="#8a978f" text-anchor="end">SPAM</text>
+        <circle r="3" fill="#9ef01a"/>
+      </g>
+    </g>
+
+    <!-- text -->
+    <g font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif">
+      <rect x="64" y="70" width="300" height="28" rx="14" fill="#ffb02e" fill-opacity="0.1" stroke="#ffb02e" stroke-opacity="0.45"/>
+      <circle cx="82" cy="84" r="3.5" fill="#9ef01a">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="94" y="89" fill="#ffc04d" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="12.5" letter-spacing="2">LEAD CONTROL TOWER · 24/7</text>
+      <text x="62" y="170" fill="#e6ede8" font-size="68" font-weight="700" letter-spacing="-1.5">LeadPilot</text>
+      <text x="64" y="218" fill="#96a59c" font-size="22">Only the leads worth a call, in the tools you already use.</text>
+      <g font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="13" letter-spacing="1">
+        <text x="64" y="282" fill="#6c7b73">FILTER SPAM  →  RATE HOT · WARM · COLD  →  SLACK · TELEGRAM · EMAIL</text>
+      </g>
+    </g>
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="20" fill="none" stroke="#1f2925"/>
+</svg>

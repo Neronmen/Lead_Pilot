@@ -1,8 +1,34 @@
+<p align="center">
+  <img src="docs/images/banner.svg" alt="LeadPilot: the control tower for your leads" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Neronmen/Lead_Pilot/actions/workflows/ci.yml"><img src="https://github.com/Neronmen/Lead_Pilot/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white" alt="NestJS">
+  <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Redis-BullMQ-dc382d?logo=redis&logoColor=white" alt="Redis + BullMQ">
+  <img src="https://img.shields.io/badge/i18n-EN%20%7C%20VI-ffb02e" alt="English and Vietnamese">
+</p>
+
 # LeadPilot
 
 AI lead filtering and hand-over. Leads arrive from forms, Zapier, Make or n8n; LeadPilot cleans and de-duplicates them, rates each one Hot, Warm, Cold or Junk against your ideal customer with an LLM (and says why), and sends the good ones to the tools a team already uses: Slack, Telegram, email or any webhook. It does not replace a CRM or manage a sales team: it removes the junk and hands over the rest. Multi-tenant from day one, English and Vietnamese, dark and light.
 
-[![CI](https://github.com/Neronmen/Lead_Pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Neronmen/Lead_Pilot/actions/workflows/ci.yml)
+<table>
+  <tr>
+    <td width="38%" align="center"><img src="docs/images/radar.gif" alt="The landing page radar: new leads appear as blips, Hot ones in amber"><br><sub>Leads on the radar: Hot in amber, spam crossed out</sub></td>
+    <td width="62%" align="center"><img src="docs/images/overview.png" alt="Overview: leads received, junk filtered, leads per day and the newest Hot leads"><br><sub>Overview: what LeadPilot did in the last 30 days</sub></td>
+  </tr>
+</table>
+
+| A Hot lead and why                                                  | The leads list                                                    |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![A Hot lead with the reasons for its rating](docs/images/lead.png) | ![The leads list filtered to Hot](docs/images/leads.png)          |
+| **Landing page**                                                    | **Light theme, in Vietnamese**                                    |
+| ![The landing page in dark](docs/images/landing.png)                | ![The landing page in light and Vietnamese](docs/images/landing-vi-light.png) |
+| **Review queue: a person checks what the AI is unsure about**       | **Routing rules: who gets which lead**                            |
+| ![The review queue](docs/images/review.png)                         | ![Routing rules](docs/images/routing.png)                         |
 
 ## Try it in five minutes
 
@@ -13,7 +39,7 @@ cp .env.example .env
 docker compose up -d
 pnpm install
 pnpm --filter api db:migrate
-pnpm --filter api seed      # a demo workspace with 40 made-up leads
+pnpm --filter api seed      # a demo workspace with 34 made-up leads
 pnpm dev                    # web on :3000, API on :3001, mail in Mailpit on :8025
 ```
 
