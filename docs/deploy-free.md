@@ -17,7 +17,7 @@ New > Web Service > this repository, then:
 
 - Language: Docker. Dockerfile path: `deploy/demo/Dockerfile`. Instance type: Free.
 - Environment: `WEB_ORIGIN=https://<your-vercel-app>.vercel.app` (no slash at the end).
-- Health check path: `/health`.
+- Health check path: `/health/live`.
 
 Nothing secret is needed: the AI, Slack, Telegram, email and company lookups all run in mock mode, and the
 container makes its own keys at start.
@@ -27,10 +27,16 @@ container makes its own keys at start.
 Add New > Project > this repository, then:
 
 - Root directory: `apps/web` (Vercel detects Next.js and pnpm).
+- Build command (override): `cd ../.. && pnpm --filter @leadpilot/shared build && pnpm --filter web build`.
 - Environment variables:
   - `API_PROXY_TARGET=https://<your-render-service>.onrender.com`
   - `NEXT_PUBLIC_API_URL=https://<your-vercel-app>.vercel.app/api`
   - `NEXT_PUBLIC_DEMO_LOGIN=on`
+  - `ENABLE_EXPERIMENTAL_COREPACK=1` (so Vercel uses the pnpm version pinned in `package.json`)
+- Add the two `NEXT_PUBLIC_*` variables with the type **Config**, not Secret: Vercel refuses a Secret with a
+  public prefix, and the first deploy silently never starts.
+- The project name may already be taken as a `.vercel.app` address: check Settings > Domains for the address
+  Vercel gave you, and use that one in `NEXT_PUBLIC_API_URL` here and in `WEB_ORIGIN` on Render.
 
 ## Why `/api` and `REFRESH_COOKIE_PATH`
 
