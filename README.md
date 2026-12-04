@@ -15,6 +15,8 @@
 
 AI lead filtering and hand-over. Leads arrive from forms, Zapier, Make or n8n; LeadPilot cleans and de-duplicates them, rates each one Hot, Warm, Cold or Junk against your ideal customer with an LLM (and says why), and sends the good ones to the tools a team already uses: Slack, Telegram, email or any webhook. It does not replace a CRM or manage a sales team: it removes the junk and hands over the rest. Multi-tenant from day one, English and Vietnamese, dark and light.
 
+**Live demo: [leadpilot-demo-one.vercel.app](https://leadpilot-demo-one.vercel.app)**. Press "Explore the demo workspace" on the sign-in page: made-up leads, nothing to sign up for. The free server sleeps when nobody uses it, so the first visit can take about a minute.
+
 <table>
   <tr>
     <td width="38%" align="center"><img src="docs/images/radar.gif" alt="The landing page radar: new leads appear as blips, Hot ones in amber"><br><sub>Leads on the radar: Hot in amber, spam crossed out</sub></td>
