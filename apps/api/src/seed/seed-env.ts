@@ -8,3 +8,5 @@ process.env.QUEUE_WORKERS = 'off';
 process.env.ACTIONS_MODE = 'mock';
 process.env.LLM_PROVIDER = 'mock';
 process.env.LOG_LEVEL = 'warn';
+// The seed signs up like a customer, so it works even where public sign-ups are closed (the demo deploy).
+process.env.SIGNUPS = 'open';

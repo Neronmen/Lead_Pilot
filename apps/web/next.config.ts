@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   reactStrictMode: true,
   poweredByHeader: false,
+  // The free demo deploy (docs/deploy-free.md): the API lives on another domain, so the web app
+  // forwards /api/* to it. Browser, web and API then share one site and the sign-in cookie works.
+  async rewrites() {
+    const target = process.env.API_PROXY_TARGET?.replace(/\/$/, '');
+    return target ? [{ source: '/api/:path*', destination: `${target}/:path*` }] : [];
+  },
   async headers() {
     return [
       {

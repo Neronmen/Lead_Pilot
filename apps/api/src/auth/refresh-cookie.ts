@@ -11,9 +11,16 @@ export const REFRESH_COOKIE = 'lp_refresh';
  *   which keeps /auth/refresh safe from CSRF while web and API share a site.
  * - Path=/auth: only the auth routes ever receive it.
  * Cross-site deploys need a different setup; see docs/backlog.md (M6).
+ *
+ * REFRESH_COOKIE_PATH: when the web app forwards `/api/*` to this API on its own domain (the free demo
+ * deploy, docs/deploy-free.md), the browser sees the auth routes at `/api/auth`, so the cookie must say so.
  */
+const COOKIE_PATH = /^\/[\w/-]*$/.test(process.env.REFRESH_COOKIE_PATH ?? '')
+  ? process.env.REFRESH_COOKIE_PATH!
+  : '/auth';
+
 function cookieOptions(secure: boolean): CookieOptions {
-  return { httpOnly: true, secure, sameSite: 'lax', path: '/auth' };
+  return { httpOnly: true, secure, sameSite: 'lax', path: COOKIE_PATH };
 }
 
 /**
