@@ -139,6 +139,11 @@ export const overviewSchema = z.object({
   /** Leads created in the last 30 days. */
   leads: z.number().int().nonnegative(),
   rated: z.number().int().nonnegative(),
+  /**
+   * Leads waiting for a person in "To check" (status NEEDS_REVIEW), whatever their age. Defaults
+   * to 0 so a web build that is newer than the API (deploys are not atomic) still reads the page.
+   */
+  needsReview: z.number().int().nonnegative().default(0),
   /** Share of rated leads that were filtered as junk, 0-100; null before any lead is rated. */
   junkPercent: z.number().min(0).max(100).nullable(),
   /** Median seconds from a lead arriving to its first rating; null before any lead is rated. */

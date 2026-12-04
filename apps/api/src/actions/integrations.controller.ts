@@ -27,6 +27,7 @@ import { z } from 'zod';
 import { type AuthContext, CurrentAuth, MinRole } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { IntegrationsService } from './integrations.service';
+import { RouteLimit } from '../auth/abuse-guards';
 
 /** Settings > Integrations. Admin and Owner only. Tokens go in and never come back out. */
 @ApiTags('integrations')
@@ -79,6 +80,7 @@ export class IntegrationsController {
     return this.integrations.remove(auth, id);
   }
 
+  @RouteLimit('integration-test', 10)
   @Post(':id/test')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

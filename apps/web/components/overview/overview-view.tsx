@@ -11,14 +11,12 @@ import { TierGuide } from '@/components/guide/tier-guide';
 import { ErrorState, StateView } from '@/components/state-views';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { NO_FILTERS, useLeadsPage } from '@/lib/leads/use-leads';
 import { leadsHref, TIER_LOOK, TIER_ORDER } from '@/lib/leads/tiers';
 import { toDuration, useOverview } from '@/lib/overview/use-overview';
 import { cn } from '@/lib/utils';
 import { GetStarted } from './get-started';
 
 const LEVELS = ['rich', 'enough', 'limited'] as const;
-const TO_CHECK = { ...NO_FILTERS, status: 'NEEDS_REVIEW' as const };
 
 /**
  * Overview, in the order a newcomer needs it: what LeadPilot does and what to do next (the guide),
@@ -29,15 +27,11 @@ export function OverviewView() {
   const tiers = useTranslations('tiers');
   const me = useCurrentMe();
   const overview = useOverview();
-  const toCheck = useLeadsPage(TO_CHECK, undefined, 50);
 
   return (
     <div className="flex flex-col gap-4">
       {overview.data && overview.data.leads > 0 ? (
-        <QuickStart
-          contactNow={overview.data.byTier.HOT}
-          toCheck={toCheck.data?.items.length ?? 0}
-        />
+        <QuickStart contactNow={overview.data.byTier.HOT} toCheck={overview.data.needsReview} />
       ) : null}
       {canManage(me.role) ? <GetStarted /> : null}
       {overview.isPending ? (
@@ -272,31 +266,34 @@ function Traffic({
           </li>
         ))}
       </ul>
-      <table className="sr-only">
-        <caption>{t('trafficTable')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('day')}</th>
-            {DAY_PARTS.map((part) => (
-              <th key={part} scope="col">
-                {label(part)}
-              </th>
-            ))}
-            <th scope="col">{t('total')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.daily.map((day, i) => (
-            <tr key={day.date}>
-              <th scope="row">{short(day.date)}</th>
+      {/* Wrapped: a table ignores sr-only's 1px width and would widen the page on phones. */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('trafficTable')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('day')}</th>
               {DAY_PARTS.map((part) => (
-                <td key={part}>{day[part]}</td>
+                <th key={part} scope="col">
+                  {label(part)}
+                </th>
               ))}
-              <td>{totals[i]}</td>
+              <th scope="col">{t('total')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.daily.map((day, i) => (
+              <tr key={day.date}>
+                <th scope="row">{short(day.date)}</th>
+                {DAY_PARTS.map((part) => (
+                  <td key={part}>{day[part]}</td>
+                ))}
+                <td>{totals[i]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

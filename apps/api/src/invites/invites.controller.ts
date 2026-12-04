@@ -26,6 +26,7 @@ import { type AuthContext, CurrentAuth, MinRole } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { InvitesService } from './invites.service';
 import { WorkspaceThrottlerGuard } from './workspace-throttler.guard';
+import { NotForDemo } from '../auth/abuse-guards';
 
 /** Settings > Team: invite people and manage pending invites. Admin and Owner only. */
 @ApiTags('invites')
@@ -39,6 +40,7 @@ import { WorkspaceThrottlerGuard } from './workspace-throttler.guard';
 export class InvitesController {
   constructor(private readonly invites: InvitesService) {}
 
+  @NotForDemo()
   @Post()
   @ApiOperation({
     summary: 'Invite people by email as Admin or Member',
@@ -61,6 +63,7 @@ export class InvitesController {
     return this.invites.list(auth.workspaceId);
   }
 
+  @NotForDemo()
   @Post(':id/resend')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

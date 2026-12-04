@@ -19,6 +19,7 @@ import { z } from 'zod';
 import { type AuthContext, CurrentAuth, MinRole } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { MembersService } from './members.service';
+import { NotForDemo } from '../auth/abuse-guards';
 
 /** Settings > Team: the people in the workspace. Admin and Owner only. */
 @ApiTags('members')
@@ -35,6 +36,7 @@ export class MembersController {
     return this.members.list(auth.workspaceId);
   }
 
+  @NotForDemo()
   @Patch(':id')
   @ApiOperation({
     summary: 'Change a person’s role between Admin and Member',
@@ -50,6 +52,7 @@ export class MembersController {
     return this.members.changeRole(auth, id, body.role);
   }
 
+  @NotForDemo()
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

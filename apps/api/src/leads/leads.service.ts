@@ -179,7 +179,8 @@ export class LeadsService {
     const db = this.tenant.for(workspaceId);
     const row = await db.lead.findUnique({ where: { id }, include: LIST_INCLUDE });
     if (!row) throw new DomainError(ErrorCode.NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
-    const [events, score, submissions] = await Promise.all([
+    // Everything below depends only on the lead row, so it runs in one round of parallel queries.
+    const [events, score, submissions, company, setter] = await Promise.all([
       db.leadEvent.findMany({
         where: { leadId: id },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -190,14 +191,14 @@ export class LeadsService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
       db.leadEvent.count({ where: { leadId: id, type: 'ingested' } }),
+      row.domain ? this.enrichment.cached(row.domain) : null,
+      row.outcomeSetBy
+        ? db.membership.findFirst({
+            where: { userId: row.outcomeSetBy },
+            select: { user: { select: { id: true, name: true } } },
+          })
+        : null,
     ]);
-    const company = row.domain ? await this.enrichment.cached(row.domain) : null;
-    const setter = row.outcomeSetBy
-      ? await db.membership.findFirst({
-          where: { userId: row.outcomeSetBy },
-          select: { user: { select: { id: true, name: true } } },
-        })
-      : null;
     const outcomeSetBy = row.outcomeSetBy
       ? { id: row.outcomeSetBy, name: setter?.user.name ?? null }
       : null;

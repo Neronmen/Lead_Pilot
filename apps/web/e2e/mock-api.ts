@@ -117,6 +117,8 @@ export class MockApi {
   overview = {
     leads: 120,
     rated: 118,
+    /** The two NEEDS_REVIEW leads below. */
+    needsReview: 2,
     junkPercent: 18.6,
     medianSecondsToFirstRating: 12,
     byTier: { HOT: 41, WARM: 33, COLD: 22, JUNK: 22 },

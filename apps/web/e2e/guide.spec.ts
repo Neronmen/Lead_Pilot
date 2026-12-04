@@ -143,3 +143,37 @@ test.describe('Leads: priority tabs and the "?" help', () => {
     await context.close();
   });
 });
+
+test.describe('Phones', () => {
+  test('Overview and Leads fit the screen; leads show as tappable cards', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await prepare(context, 'dark', 'vi');
+    await new MockApi({ role: 'OWNER' }).install(context);
+    const page = await context.newPage();
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    await page.goto(`${APP}/overview`);
+    await expect(page.getByRole('heading', { name: vi.guide.quickStart.title })).toBeVisible();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+
+    await page.goto(`${APP}/leads`);
+    const cards = page.getByRole('list', { name: vi.leads.title });
+    await expect(cards.getByRole('link', { name: /Ann Lee/ })).toBeVisible();
+    await expect(page.getByRole('table')).toBeHidden();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await context.close();
+  });
+
+  test('the logo on the sign-in page goes back to the home page', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await prepare(context, 'dark', 'en');
+    await new MockApi({ refresh: 'expired', role: 'OWNER' }).install(context);
+    const page = await context.newPage();
+    await page.goto(`${APP}/login`);
+    await page.getByRole('link', { name: en.auth.home }).click();
+    await expect(page).toHaveURL(`${APP}/`);
+    await context.close();
+  });
+});

@@ -84,8 +84,9 @@ export function LeadsView() {
   return (
     <div className="flex flex-col gap-4">
       <TierTabs value={filters.tier} onChange={setTier} />
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="relative min-w-[240px] flex-1">
+      {/* Phones: search on its own line, filters two by two. Wider: one row. */}
+      <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+        <div className="relative col-span-2 min-w-0 sm:min-w-[240px] sm:flex-1">
           <Label htmlFor="lead-search" className="sr-only">
             {t('search')}
           </Label>
@@ -195,9 +196,18 @@ export function LeadsView() {
         </section>
       ) : (
         <>
+          {/* Phones get cards: a six-column table cannot fit and would hide the priority. */}
+          <ul
+            aria-label={t('title')}
+            className="flex flex-col overflow-hidden rounded-xl border border-border bg-card md:hidden"
+          >
+            {items.map((lead) => (
+              <LeadCard key={lead.id} lead={lead} now={now} />
+            ))}
+          </ul>
           <section
             aria-label={t('title')}
-            className="overflow-x-auto rounded-xl border border-border bg-card"
+            className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block"
           >
             <table className="w-full min-w-[860px] border-collapse text-[13px]">
               <thead>
@@ -274,7 +284,7 @@ export function LeadsView() {
 
 function Filter({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex min-w-[150px] flex-col gap-1">
+    <label className="flex min-w-0 flex-col gap-1 sm:min-w-[150px]">
       <span className="text-xs text-muted-foreground">{label}</span>
       {children}
     </label>
@@ -375,6 +385,41 @@ function LeadRow({ lead, now }: { lead: LeadListItem; now: Date }) {
         </time>
       </td>
     </tr>
+  );
+}
+
+/** One lead on a phone: who, how urgent, and where from, in a tappable card. */
+function LeadCard({ lead, now }: { lead: LeadListItem; now: Date }) {
+  const t = useTranslations('leads');
+  const format = useFormatter();
+  const added = new Date(lead.createdAt);
+  const details = [lead.company, lead.source.name].filter(Boolean).join(' · ');
+  return (
+    <li className="border-b border-border last:border-b-0">
+      <Link
+        href={`/leads/${lead.id}`}
+        className="flex flex-col gap-1.5 px-4 py-3.5 active:bg-hover"
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-medium">
+              {lead.name ?? <span className="text-muted-foreground">{t('unnamed')}</span>}
+            </span>
+            <span className="block truncate text-[13px] text-muted-foreground">
+              {lead.email ?? lead.phone}
+            </span>
+          </span>
+          {lead.tier ? <TierBadge tier={lead.tier} /> : null}
+        </span>
+        <span className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span className="truncate">{details}</span>
+          <span className="shrink-0 tabular-nums">
+            {lead.score === null ? null : `${t('scoreValue', { score: lead.score })} · `}
+            <time dateTime={lead.createdAt}>{format.relativeTime(added, now)}</time>
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }
 

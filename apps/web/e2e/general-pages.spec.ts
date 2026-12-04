@@ -141,7 +141,7 @@ test.describe('Privacy and Terms', () => {
   test('the sign-up page links to both', async ({ browser }) => {
     const context = await browser.newContext();
     await prepare(context, 'light', 'en');
-    await new MockApi({ role: 'OWNER' }).install(context);
+    await new MockApi({ refresh: 'expired', role: 'OWNER' }).install(context);
     const page = await context.newPage();
     await page.goto(`${APP}/signup`);
     await expect(page.getByRole('link', { name: 'Terms', exact: true })).toHaveAttribute(
@@ -152,6 +152,40 @@ test.describe('Privacy and Terms', () => {
       'href',
       '/privacy',
     );
+    await context.close();
+  });
+});
+
+test.describe('Content Security Policy', () => {
+  test('pages carry a nonce policy, and injected markup cannot run script', async ({ browser }) => {
+    const context = await browser.newContext();
+    await prepare(context, 'dark', 'en');
+    await new MockApi({ role: 'OWNER' }).install(context);
+    const page = await context.newPage();
+    const violations: string[] = [];
+    page.on('console', (m) => {
+      if (/Content Security Policy/i.test(m.text())) violations.push(m.text());
+    });
+    const response = await page.goto(`${APP}/leads`);
+    const policy = response?.headers()['content-security-policy'] ?? '';
+    expect(policy).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/);
+    expect(policy).toContain("frame-ancestors 'none'");
+    await expect(page.getByRole('heading', { name: en.leads.title, level: 1 })).toBeVisible();
+    // The app's own scripts ran without a single violation...
+    expect(violations).toEqual([]);
+    // ...while what an XSS would inject is refused.
+    const ran = await page.evaluate(async () => {
+      const w = window as unknown as Record<string, boolean>;
+      const div = document.createElement('div');
+      div.innerHTML = '<img src="x" onerror="window.viaOnerror=true">';
+      document.body.appendChild(div);
+      await new Promise((r) => setTimeout(r, 300));
+      return Boolean(w.viaOnerror);
+    });
+    expect(ran).toBe(false);
+    // The public contact form may still be embedded on customers' sites.
+    const form = await page.request.get(`${APP}/f/00000000-0000-4000-8000-000000000001`);
+    expect(form.headers()['content-security-policy']).not.toContain('frame-ancestors');
     await context.close();
   });
 });

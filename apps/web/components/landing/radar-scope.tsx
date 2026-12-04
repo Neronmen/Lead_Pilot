@@ -37,9 +37,9 @@ type Blip = {
 export async function RadarScope() {
   const t = await getTranslations('landing.radar');
   const blips: Blip[] = [
-    { deg: 55, r: 112, color: 'var(--primary)', label: t('hot'), ping: true },
+    { deg: 328, r: 118, color: 'var(--primary)', label: t('hot'), ping: true },
     { deg: 18, r: 62, color: 'var(--primary)', ping: true },
-    { deg: 148, r: 140, color: 'var(--warm)', label: t('warm') },
+    { deg: 160, r: 118, color: 'var(--warm)', label: t('warm') },
     { deg: 244, r: 92, color: 'var(--cold)', label: t('cold') },
     { deg: 302, r: 150, color: 'var(--junk)', label: t('spam'), crossed: true },
     { deg: 205, r: 165, color: 'var(--cold)' },

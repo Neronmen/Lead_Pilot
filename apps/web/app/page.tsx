@@ -26,7 +26,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-background bg-grid text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
+      <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:gap-4">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <Logo />
           {t('brand')}
@@ -34,7 +34,7 @@ export default async function HomePage() {
         <span className="flex-1" />
         <LocaleSwitcher />
         <ThemeToggle />
-        <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>
+        <Link href="/login" className={cn(buttonVariants({ variant: 'outline' }), 'shrink-0')}>
           {t('signIn')}
         </Link>
       </header>
@@ -50,7 +50,7 @@ export default async function HomePage() {
               {t('hero.title')}
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">{t('hero.sub')}</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/signup"
                 className={cn(buttonVariants({ size: 'lg' }), 'shadow-[var(--glow)]')}

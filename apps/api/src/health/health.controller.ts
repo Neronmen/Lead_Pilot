@@ -9,9 +9,11 @@ import type { HealthResponse } from '@leadpilot/shared';
 import type { Response } from 'express';
 import { Public } from '../auth/auth-context';
 import { HealthService } from './health.service';
+import { SkipApiRateLimit } from '../auth/abuse-guards';
 
 @ApiTags('health')
 @Public()
+@SkipApiRateLimit()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

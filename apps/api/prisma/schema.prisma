@@ -430,11 +430,16 @@ model Lead {
   @@unique([id, workspaceId])
   @@index([workspaceId, phone])
   @@index([workspaceId, domain])
-  /// Overview charts (leads per day, junk rate) and the unfiltered leads list.
+  /// Overview charts (leads per day, junk rate): date ranges.
   @@index([workspaceId, createdAt])
-  /// Leads list filters and the review queue (status = NEEDS_REVIEW): filter,
-  /// then sort and paginate by date from the same index, without a sort step.
-  @@index([workspaceId, status, createdAt])
+  /// The leads list and the review queue page by id (UUIDv7, so id order is date
+  /// order and a stable cursor). These indexes end in id, so Postgres reads a page
+  /// straight from the index, already in order, with no sort step, however many
+  /// leads the workspace has: unfiltered, by status (the review queue) and by tier.
+  @@index([workspaceId, id])
+  @@index([workspaceId, status, id])
+  @@index([workspaceId, tier, id])
+  /// Overview "contact these first": the newest Contact now leads by date.
   @@index([workspaceId, tier, createdAt])
   @@index([workspaceId, ownerId, createdAt])
   @@index([workspaceId, sourceId, createdAt])

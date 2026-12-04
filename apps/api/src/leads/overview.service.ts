@@ -24,7 +24,7 @@ export class OverviewService {
     const db = this.tenant.for(workspaceId);
     const since = new Date(now.getTime() - 30 * DAY_MS);
     const where = { createdAt: { gte: since } };
-    const [byTier, byInfo, firstScores] = await Promise.all([
+    const [byTier, byInfo, firstScores, needsReview] = await Promise.all([
       db.lead.groupBy({ by: ['tier'], where, _count: { _all: true } }),
       db.lead.groupBy({
         by: ['infoLevel'],
@@ -39,6 +39,8 @@ export class OverviewService {
         select: { createdAt: true, lead: { select: { createdAt: true } } },
         take: MAX_ROWS,
       }),
+      // All waiting leads, not only the last 30 days: the "To check" queue shows them all.
+      db.lead.count({ where: { status: 'NEEDS_REVIEW' } }),
     ]);
     const tiers = { HOT: 0, WARM: 0, COLD: 0, JUNK: 0 };
     let leads = 0;
@@ -86,6 +88,7 @@ export class OverviewService {
       })),
       leads,
       rated,
+      needsReview,
       junkPercent: rated === 0 ? null : Math.round((tiers.JUNK / rated) * 1000) / 10,
       medianSecondsToFirstRating: median(waits),
       byTier: tiers,
@@ -93,27 +96,35 @@ export class OverviewService {
     };
   }
 
-  /** Leads per UTC day for the last 14 days (today included), oldest first, split by tier. */
+  /**
+   * Leads per UTC day for the last 14 days (today included), oldest first, split by tier.
+   * Postgres counts: one grouped count per day, each a range read of the
+   * (workspaceId, createdAt) index, so no lead row is sent to Node and the numbers stay exact
+   * however many leads arrive (loading rows and counting here stopped at 5,000).
+   */
   private async daily(workspaceId: string, now: Date): Promise<Overview['daily']> {
+    const db = this.tenant.for(workspaceId);
     const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const first = today - (DAYS - 1) * DAY_MS;
-    const rows = await this.tenant.for(workspaceId).lead.findMany({
-      where: { createdAt: { gte: new Date(first) } },
-      select: { createdAt: true, tier: true },
-      take: MAX_ROWS,
-    });
-    const days = Array.from({ length: DAYS }, (_, i) => ({
-      date: new Date(first + i * DAY_MS).toISOString().slice(0, 10),
-      HOT: 0,
-      WARM: 0,
-      COLD: 0,
-      JUNK: 0,
-      unrated: 0,
-    }));
-    for (const row of rows) {
-      const day = days[Math.floor((row.createdAt.getTime() - first) / DAY_MS)];
-      if (day) day[row.tier ?? 'unrated'] += 1;
-    }
-    return days;
+    return Promise.all(
+      Array.from({ length: DAYS }, async (_, i) => {
+        const start = first + i * DAY_MS;
+        const counts = await db.lead.groupBy({
+          by: ['tier'],
+          where: { createdAt: { gte: new Date(start), lt: new Date(start + DAY_MS) } },
+          _count: { _all: true },
+        });
+        const day = {
+          date: new Date(start).toISOString().slice(0, 10),
+          HOT: 0,
+          WARM: 0,
+          COLD: 0,
+          JUNK: 0,
+          unrated: 0,
+        };
+        for (const row of counts) day[row.tier ?? 'unrated'] += row._count._all;
+        return day;
+      }),
+    );
   }
 }

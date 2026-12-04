@@ -4,6 +4,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { RedisThrottlerStorage } from '../redis/redis-throttler.storage';
+import { ApiRateLimitGuard, DemoGuard } from './abuse-guards';
+import { LoginLockout } from './login-lockout';
 import { WINDOW_STORE } from '../redis/redis.tokens';
 import type { RedisWindowStore } from '../redis/redis-window.store';
 import type { Env } from '../config/env.schema';
@@ -72,9 +74,13 @@ const JWT_AUDIENCE = 'leadpilot-api';
     AccountService,
     PasswordService,
     SessionService,
+    LoginLockout,
     // Order matters: authenticate first, then check the role.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    // After the person is known: the general request limit, then the public-demo rules.
+    { provide: APP_GUARD, useClass: ApiRateLimitGuard },
+    { provide: APP_GUARD, useClass: DemoGuard },
   ],
   exports: [SessionService, PasswordService],
 })

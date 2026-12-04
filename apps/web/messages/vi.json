@@ -67,6 +67,7 @@
     "back": "Về khách tiềm năng của tôi"
   },
   "auth": {
+    "home": "Trang chủ LeadPilot",
     "footer": "© {year} LeadPilot",
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
@@ -256,7 +257,7 @@
     "FORBIDDEN": "Vai trò của bạn không làm được việc này.",
     "NOT_FOUND": "Không tìm thấy mục này. Có thể nó đã bị gỡ.",
     "CONFLICT": "Việc này xung đột với một thay đổi vừa rồi. Hãy tải lại và thử lại.",
-    "RATE_LIMITED": "Bạn thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
+    "RATE_LIMITED": "Bạn thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.",
     "INTERNAL": "Có lỗi ở phía chúng tôi. Không có gì bị mất. Hãy thử lại sau giây lát.",
     "AUTH_INVALID_CREDENTIALS": "Email và mật khẩu không khớp.",
     "AUTH_SESSION_EXPIRED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
@@ -1192,10 +1193,10 @@
     "radar": {
       "label": "Radar minh hoạ: khách mới hiện thành chấm sáng, khách cần liên hệ ngay màu hổ phách, spam bị gạch bỏ.",
       "caption": "Ví dụ: khách đến trong một buổi sáng",
-      "hot": "NÓNG 92",
-      "warm": "ẤM 64",
-      "cold": "LẠNH 31",
-      "spam": "RÁC",
+      "hot": "LIÊN HỆ NGAY 92",
+      "warm": "NÊN THEO DÕI 64",
+      "cold": "ƯU TIÊN THẤP 31",
+      "spam": "SPAM",
       "sweep": "Đang quét",
       "in": "Đến",
       "hot2": "Liên hệ ngay",

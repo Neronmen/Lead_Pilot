@@ -20,6 +20,7 @@ import type { Request, Response } from 'express';
 import { Public } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { IngestService, RateLimitedError } from './ingest.service';
+import { SkipApiRateLimit } from '../auth/abuse-guards';
 
 /**
  * The public web form of a source (`/f/<id>` in the web app). Open to anyone with the link, so it
@@ -28,6 +29,7 @@ import { IngestService, RateLimitedError } from './ingest.service';
  */
 @ApiTags('forms')
 @Public()
+@SkipApiRateLimit()
 @Controller('v1/forms')
 export class FormsController {
   constructor(private readonly ingest: IngestService) {}

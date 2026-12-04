@@ -11,6 +11,7 @@ import {
 import { type AuthContext, CurrentAuth, MinRole } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { WorkspacesService } from './workspaces.service';
+import { NotForDemo } from '../auth/abuse-guards';
 
 /** The signed-in person's own workspace: its settings, and deleting it. */
 @ApiTags('workspace')
@@ -19,6 +20,7 @@ import { WorkspacesService } from './workspaces.service';
 export class WorkspacesController {
   constructor(private readonly workspaces: WorkspacesService) {}
 
+  @NotForDemo()
   @Patch()
   @MinRole('ADMIN')
   @ApiOperation({ summary: 'Change the workspace name, language, currency or time zone' })
@@ -30,6 +32,7 @@ export class WorkspacesController {
     return this.workspaces.update(auth, body);
   }
 
+  @NotForDemo()
   @Delete()
   @MinRole('OWNER')
   @HttpCode(HttpStatus.NO_CONTENT)

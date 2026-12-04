@@ -100,6 +100,21 @@ export const envSchema = z
     // limited per minute and per day (one request is up to 20 addresses).
     INVITE_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(5),
     INVITE_RATE_LIMIT_PER_DAY: z.coerce.number().int().min(1).default(30),
+    // Every other API request, per person and address (or per address when signed out), per
+    // minute: one script or load test cannot hold the API for everyone. Heavy routes (export,
+    // re-rate, import) also have a small per-workspace allowance. 0 turns all of these off.
+    API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(300),
+    // The shared public demo account (deploy/demo). Signed in as it, nobody can change the
+    // password, delete the workspace or change the team, so one visitor cannot break the demo
+    // for the others. Unset on a real deployment.
+    DEMO_ACCOUNT_EMAIL: z.email().optional(),
+    // Wrong passwords for one account in 15 minutes, from any address, before its sign-in is
+    // locked for the rest of those 15 minutes. 0 turns it off.
+    LOGIN_FAILURES_PER_ACCOUNT: z.coerce.number().int().min(0).default(10),
+    // A secret the web app's proxy sends with every request (header x-leadpilot-proxy). When set,
+    // the API answers only requests that carry it, so nobody can skip the web app's edge and
+    // call the API host directly; and it trusts the visitor address the proxy reports.
+    PROXY_SECRET: z.string().min(32).optional(),
     // Outgoing email. With no SMTP_HOST the app uses an in-memory mock (demo
     // mode); docker compose runs Mailpit on localhost:1025 for development.
     // The SMTP provider has no authentication or TLS yet: Mailpit only.

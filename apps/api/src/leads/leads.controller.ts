@@ -32,6 +32,7 @@ import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { ZodValidationPipe } from '../common/validation/zod-validation.pipe';
 import { LeadsService } from './leads.service';
 import { ReviewService } from './review.service';
+import { RouteLimit } from '../auth/abuse-guards';
 
 /** Makes Excel read the CSV as UTF-8. */
 const BOM = String.fromCharCode(0xfeff);
@@ -57,6 +58,7 @@ export class LeadsController {
   }
 
   /** Before ":id" routes, so "export" is never read as an id. */
+  @RouteLimit('export', 5)
   @Get('export')
   @MinRole('ADMIN')
   @ApiOperation({ summary: 'All leads as a CSV file (Owner and Admin, newest 10,000)' })
@@ -71,6 +73,7 @@ export class LeadsController {
   }
 
   /** Before ":id" routes, so "rescore" is never read as an id. */
+  @RouteLimit('rescore', 3)
   @Post('rescore')
   @MinRole('ADMIN')
   @HttpCode(HttpStatus.OK)

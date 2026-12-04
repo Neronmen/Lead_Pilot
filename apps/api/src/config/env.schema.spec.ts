@@ -37,6 +37,8 @@ describe('validateEnv', () => {
       AUTH_REFRESH_RATE_LIMIT_PER_MINUTE: 60,
       INVITE_RATE_LIMIT_PER_MINUTE: 5,
       INVITE_RATE_LIMIT_PER_DAY: 30,
+      API_RATE_LIMIT_PER_MINUTE: 300,
+      LOGIN_FAILURES_PER_ACCOUNT: 10,
       SMTP_PORT: 1025,
       EMAIL_FROM: 'LeadPilot <no-reply@leadpilot.local>',
     });

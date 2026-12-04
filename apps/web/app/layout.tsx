@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -27,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  // The Content Security Policy's nonce for this request (proxy.ts): inline scripts without it
+  // are refused by the browser.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     // `dark` is on the server-rendered <html> (dark is the default theme), and
     // next-themes' inline script swaps it before the first paint when the
@@ -37,7 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: EARLY_THEME_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider>
@@ -47,6 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             enableSystem={false}
             storageKey="lp-theme"
             disableTransitionOnChange
+            nonce={nonce}
           >
             <Providers>{children}</Providers>
           </ThemeProvider>

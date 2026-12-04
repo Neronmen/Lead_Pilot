@@ -34,6 +34,7 @@ import { type AuthContext, CurrentAuth, MinRole } from '../auth/auth-context';
 import { ApiZodResponse, ZodBody } from '../common/validation/zod-swagger';
 import { IngestService } from '../ingest/ingest.service';
 import { SourcesService } from './sources.service';
+import { NotForDemo, RouteLimit } from '../auth/abuse-guards';
 
 /** Settings > Lead sources and Advanced / Developer. Admin and Owner only. */
 @ApiTags('sources')
@@ -78,6 +79,7 @@ export class SourcesController {
     return this.sources.update(auth, id, body);
   }
 
+  @NotForDemo()
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
@@ -89,6 +91,7 @@ export class SourcesController {
     return this.sources.remove(auth, id);
   }
 
+  @RouteLimit('sample-lead', 20)
   @Post(':id/sample-lead')
   @ApiOperation({
     summary: 'Send a made-up sample lead through this source',
@@ -103,6 +106,7 @@ export class SourcesController {
     return { leadId: body.leadId };
   }
 
+  @RouteLimit('import', 10)
   @Post(':id/import')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -119,6 +123,7 @@ export class SourcesController {
     return this.ingest.importRows(auth.workspaceId, id, body.rows);
   }
 
+  @NotForDemo()
   @Post(':id/api-key')
   @Header('Cache-Control', 'no-store') // the response carries a secret shown once
   @HttpCode(HttpStatus.OK)
@@ -134,6 +139,7 @@ export class SourcesController {
     return this.sources.rotateApiKey(auth, id);
   }
 
+  @NotForDemo()
   @Post(':id/hmac-secret')
   @Header('Cache-Control', 'no-store') // the response carries a secret shown once
   @ApiOperation({
@@ -148,6 +154,7 @@ export class SourcesController {
     return this.sources.enableHmac(auth, id);
   }
 
+  @NotForDemo()
   @Delete(':id/hmac-secret')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Switch request signing off (the secret is deleted)' })

@@ -25,6 +25,23 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Every page: no MIME sniffing, a short Referer, no camera/mic/location, HTTPS only.
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+        ],
+      },
+      {
+        // No other site may show the app in a frame (clickjacking: a hidden "Delete" under a
+        // fake button). The public contact form (/f/...) stays embeddable on customers' sites.
+        source: '/((?!f/).*)',
+        // (The full Content Security Policy, frame-ancestors included, is set per request in proxy.ts.)
+        headers: [{ key: 'X-Frame-Options', value: 'DENY' }],
+      },
+      {
         // The invite page is private: a browser never puts a fragment in a Referer, but
         // belt and braces, send none, and keep the page out of caches.
         source: '/invite',

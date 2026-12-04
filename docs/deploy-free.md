@@ -44,3 +44,28 @@ The sign-in keeps a refresh token in a `SameSite=Lax` cookie. `vercel.app` and `
 sites, so a browser would not send that cookie from the web app to the API. The web app therefore forwards
 `/api/*` to the API (a Next.js rewrite, `API_PROXY_TARGET`), and the API sets the cookie on `/api/auth`
 (`REFRESH_COOKIE_PATH`, already set in the demo Dockerfile), the path the browser actually uses.
+
+## Protection
+
+What the demo has, and what to set up:
+
+- **Only through Vercel.** Make one long random secret (`openssl rand -base64 48`) and set it as
+  `PROXY_SECRET` on **Vercel first, then Render** (Vercel sends it, Render then requires it; the
+  other order breaks the site until both have it). The web app's `proxy.ts` sends it with every
+  `/api` call, together with the visitor's address; the API then answers nothing else except
+  `/health`, so nobody can skip Vercel's edge (and its DDoS protection) by calling
+  `*.onrender.com` directly, and per-address limits count real visitors.
+- **Request limits** (API): 300 requests a minute per person and address, small per-workspace
+  allowances for export, re-rating, import and sample leads, sign-in limits per address, and a
+  15-minute lock after 10 wrong passwords on one account from any address.
+- **The demo account** (`DEMO_ACCOUNT_EMAIL`, set in the demo image) cannot change its password,
+  team or workspace, and is never locked, so one visitor cannot close the demo for the others.
+- **AI spend:** per-workspace and global daily allowances (`AI_DAILY_RATINGS_*`); past them leads
+  are rated by the rules. The demo uses the free mock AI.
+- **Browser:** a nonce Content Security Policy (no injected script runs), no framing except the
+  public form, HSTS, nosniff.
+- **Under attack:** Vercel already filters large floods at its edge on every plan. In the Vercel
+  project, Firewall > **Attack Challenge Mode** makes every visitor pass a browser check until you
+  turn it off; Firewall rules can also rate limit `/api/auth/login`. Cloudflare in front needs a
+  domain of your own (it cannot proxy `*.vercel.app`); with one, point it at Vercel with DNS only,
+  as Vercel recommends, and keep Vercel's firewall.

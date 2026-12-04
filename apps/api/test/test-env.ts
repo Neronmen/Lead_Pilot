@@ -20,6 +20,8 @@ export function applyTestEnv(): void {
   process.env.QUEUE_WORKERS ??= 'off';
   process.env.INVITE_RATE_LIMIT_PER_MINUTE ??= '1000';
   process.env.INVITE_RATE_LIMIT_PER_DAY ??= '10000';
+  // The general API limit is tested on its own (src/auth/abuse-guards.spec.ts).
+  process.env.API_RATE_LIMIT_PER_MINUTE ??= '0';
 
   const rootEnv = resolve(__dirname, '../../../.env');
   // loadEnvFile never overrides variables that are already set (e.g. in CI).

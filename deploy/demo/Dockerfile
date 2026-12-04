@@ -18,6 +18,9 @@ RUN pnpm install --frozen-lockfile \
 COPY deploy/demo/start.sh /start.sh
 RUN chmod +x /start.sh && chown -R 1000:1000 /repo
 
+# TRUST_PROXY=1: the host's load balancer is the one proxy we trust. Its own address would
+# otherwise be every visitor's, so one person could use up the sign-in limit for all of them;
+# trusting only that one hop means a visitor cannot fake their address with X-Forwarded-For.
 # PostgreSQL refuses to run as root: run everything as "node" (uid 1000).
 USER 1000
 ENV NODE_ENV=production \
@@ -29,6 +32,8 @@ ENV NODE_ENV=production \
     SIGNUPS=closed \
     API_DOCS=off \
     REFRESH_COOKIE_PATH=/api/auth \
-    AUTH_RATE_LIMIT_PER_MINUTE=60
+    AUTH_RATE_LIMIT_PER_MINUTE=60 \
+    DEMO_ACCOUNT_EMAIL=demo@leadpilot-demo.com \
+    TRUST_PROXY=1
 EXPOSE 10000
 CMD ["/start.sh"]

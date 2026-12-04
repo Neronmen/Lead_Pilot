@@ -13,6 +13,7 @@ import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import {
+  ErrorCode,
   type AuthSession,
   authSessionSchema,
   type ChangePasswordRequest,
@@ -48,6 +49,8 @@ import {
 } from './refresh-cookie';
 import type { IssuedSession } from './session.service';
 import { SessionService } from './session.service';
+import { NotForDemo } from './abuse-guards';
+import { LoginLockout } from './login-lockout';
 
 /** Sign-up, sign-in and the signed-in user. Rate limited per IP (SPEC §4.8). */
 @ApiTags('auth')
@@ -65,6 +68,7 @@ export class AuthController {
     private readonly account: AccountService,
     private readonly sessions: SessionService,
     config: ConfigService<Env, true>,
+    private readonly lockout: LoginLockout,
   ) {
     this.secureCookie = isSecureCookie(config.get('NODE_ENV', { infer: true }));
   }
@@ -89,7 +93,21 @@ export class AuthController {
     @ZodBody(loginRequestSchema) body: LoginRequest,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthSession> {
-    return this.startSession(res, await this.auth.login(body));
+    try {
+      await this.lockout.check(body.email);
+    } catch (error) {
+      const retryAfter = (error as { retryAfter?: number }).retryAfter;
+      if (retryAfter) res.setHeader('Retry-After', String(retryAfter));
+      throw error;
+    }
+    try {
+      return this.startSession(res, await this.auth.login(body));
+    } catch (error) {
+      if (error instanceof DomainError && error.code === ErrorCode.AUTH_INVALID_CREDENTIALS) {
+        await this.lockout.failed(body.email);
+      }
+      throw error;
+    }
   }
 
   @Public()
@@ -129,6 +147,7 @@ export class AuthController {
     await this.account.verifyEmail(body.token);
   }
 
+  @NotForDemo()
   @Post('change-password')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
@@ -149,6 +168,7 @@ export class AuthController {
     );
   }
 
+  @NotForDemo()
   @Post('resend-verification')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()

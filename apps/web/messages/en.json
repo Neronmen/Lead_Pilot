@@ -67,6 +67,7 @@
     "back": "Back to my leads"
   },
   "auth": {
+    "home": "LeadPilot home page",
     "footer": "© {year} LeadPilot",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -256,7 +257,7 @@
     "FORBIDDEN": "Your role can’t do this.",
     "NOT_FOUND": "We couldn’t find that. It may have been removed.",
     "CONFLICT": "That clashes with a recent change. Reload and try again.",
-    "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
     "INTERNAL": "Something went wrong on our side. Nothing was lost. Try again in a moment.",
     "AUTH_INVALID_CREDENTIALS": "That email and password don’t match.",
     "AUTH_SESSION_EXPIRED": "Your session ended. Sign in again.",
@@ -1192,9 +1193,9 @@
     "radar": {
       "label": "An example radar: new leads show up as blips, the ones to contact now in amber, spam crossed out.",
       "caption": "Example: one morning of leads",
-      "hot": "HOT 92",
-      "warm": "WARM 64",
-      "cold": "COLD 31",
+      "hot": "CONTACT NOW 92",
+      "warm": "FOLLOW UP 64",
+      "cold": "LOW PRIORITY 31",
       "spam": "SPAM",
       "sweep": "Scanning",
       "in": "In",

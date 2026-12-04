@@ -40,3 +40,19 @@ test('healthResponseSchema rejects unknown check statuses', () => {
     false,
   );
 });
+
+test('overviewSchema reads an older API answer without needsReview as 0', async () => {
+  const { overviewSchema } = await import('../src/index.ts');
+  const old = {
+    leads: 1,
+    rated: 1,
+    junkPercent: 0,
+    medianSecondsToFirstRating: 3,
+    byTier: { HOT: 1, WARM: 0, COLD: 0, JUNK: 0 },
+    byInfoLevel: { limited: 0, enough: 1, rich: 0 },
+    daily: [],
+    latestHot: [],
+  };
+  assert.equal(overviewSchema.parse(old).needsReview, 0);
+  assert.equal(overviewSchema.parse({ ...old, needsReview: 4 }).needsReview, 4);
+});

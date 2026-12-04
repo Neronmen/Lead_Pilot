@@ -107,6 +107,9 @@ export default tseslint.config(
       'apps/api/src/auth/auth.service.ts',
       'apps/api/src/auth/session.service.ts',
       'apps/api/src/auth/jwt-auth.guard.ts',
+      // DemoGuard reads the signed-in person's email (User is shared by all workspaces).
+      'apps/api/src/auth/abuse-guards.ts',
+      'apps/api/src/auth/abuse-guards.spec.ts',
       'apps/api/src/invites/invite-accept.service.ts',
       'apps/api/src/ingest/ingest-auth.service.ts',
       'apps/api/src/maintenance/maintenance.service.ts',

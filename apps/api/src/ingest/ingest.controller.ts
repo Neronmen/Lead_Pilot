@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Public } from '../auth/auth-context';
 import { IngestService, RateLimitedError } from './ingest.service';
+import { SkipApiRateLimit } from '../auth/abuse-guards';
 
 /**
  * Where other systems send leads. Not behind a user login: the caller is a
@@ -10,6 +11,7 @@ import { IngestService, RateLimitedError } from './ingest.service';
  */
 @ApiTags('ingest')
 @Public()
+@SkipApiRateLimit()
 @Controller('v1/ingest')
 export class IngestController {
   constructor(private readonly ingest: IngestService) {}
