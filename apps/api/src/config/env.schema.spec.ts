@@ -20,6 +20,7 @@ describe('validateEnv', () => {
       JWT_ACCESS_SECRET,
       ENCRYPTION_KEY,
       QUEUE_WORKERS: 'on',
+      QUEUE_CONCURRENCY: 5,
       ENRICHMENT_PROVIDER: 'mock',
       ACTIONS_MODE: 'mock',
       SMTP_SECURE: 'none',

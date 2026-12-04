@@ -1,3 +1,4 @@
+import { personName } from '../common/person-name';
 import type { ScoringInput } from './rules';
 
 export const PROMPT_NAME = 'lead-score';
@@ -88,7 +89,7 @@ export function buildUserMessage(input: ScoringInput): string {
     '</ideal_customer>',
     '<lead_data>',
     safeJson({
-      name: [lead.firstName, lead.lastName].filter(Boolean).join(' ') || null,
+      name: personName(lead.firstName, lead.lastName),
       email: lead.email,
       freeEmail: lead.isFreeMail,
       phone: lead.phone,

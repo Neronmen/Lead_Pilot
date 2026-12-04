@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Overview } from '@leadpilot/shared';
+import { personName } from '../common/person-name';
 import { TenantPrisma } from '../prisma/tenant-prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -81,7 +82,7 @@ export class OverviewService {
       daily,
       latestHot: latestHot.map((lead) => ({
         id: lead.id,
-        name: [lead.firstName, lead.lastName].filter(Boolean).join(' ') || null,
+        name: personName(lead.firstName, lead.lastName),
         company: lead.company,
         score: lead.score,
         createdAt: lead.createdAt.toISOString(),

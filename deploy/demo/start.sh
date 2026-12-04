@@ -4,6 +4,8 @@
 set -e
 
 export PGDATA=/tmp/pgdata
+# A restart of the same instance can leave the last run's files in /tmp: start clean every time.
+rm -rf "$PGDATA"
 initdb -D "$PGDATA" -U leadpilot --auth=trust >/dev/null
 # Small settings: the free plan has 512 MB for everything.
 pg_ctl -D "$PGDATA" -w -l /tmp/postgres.log start \

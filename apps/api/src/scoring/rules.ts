@@ -115,9 +115,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
       tier: 'junk',
       isSpam: true,
       confidence: 0.9,
-      reasons: [
-        say('spam'),
-      ],
+      reasons: [say('spam')],
       facts,
     };
   }
@@ -125,9 +123,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   if (lead.email) {
     if (lead.isFreeMail) {
       score -= 5;
-      reasons.push(
-        say('freeEmail'),
-      );
+      reasons.push(say('freeEmail'));
     } else {
       score += 10;
       facts += 1;
@@ -152,14 +148,10 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
     if (rubric.countries.length > 0) {
       if (rubric.countries.includes(lead.country)) {
         score += 10;
-        reasons.push(
-          say('countryTarget', lead.country),
-        );
+        reasons.push(say('countryTarget', lead.country));
       } else {
         score -= 10;
-        reasons.push(
-          say('countryOutside', lead.country),
-        );
+        reasons.push(say('countryOutside', lead.country));
       }
     }
   }
@@ -176,11 +168,7 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   const signal = rubric.budgetSignals.find((name) => matches(name, said.toLowerCase()));
   if (signal || STRONG_INTENT.test(said)) {
     score += 20;
-    reasons.push(
-      signal
-        ? say('buyingSignal', signal)
-        : say('asksPrice'),
-    );
+    reasons.push(signal ? say('buyingSignal', signal) : say('asksPrice'));
     if (lead.budget) score += 5;
     if (lead.timeline && STRONG_INTENT.test(lead.timeline)) score += 5;
   }
@@ -188,17 +176,13 @@ export function ruleScore(input: ScoringInput): ScoreOutput & { facts: number } 
   const onlyLooking = !signal && !STRONG_INTENT.test(said);
   if (onlyLooking) score = Math.min(score, 70);
   if (onlyLooking && WEAK_INTENT.test(said)) {
-    reasons.push(
-      say('onlyLooking'),
-    );
+    reasons.push(say('onlyLooking'));
   }
 
   const dealBreaker = rubric.disqualifiers.find((name) => matches(name, text));
   if (dealBreaker) {
     score -= 50;
-    reasons.push(
-      say('dealBreaker', dealBreaker),
-    );
+    reasons.push(say('dealBreaker', dealBreaker));
   }
 
   // Junk is for spam, fakes and deal-breakers. Anyone else who is a poor fit is Cold, not Junk.

@@ -35,7 +35,7 @@ export class PipelineWorker implements OnApplicationBootstrap, OnApplicationShut
     this.worker = new Worker<ProcessLeadJob>(PIPELINE_QUEUE, (job) => this.pipeline.run(job.data), {
       connection: this.connection,
       prefix: this.config.get('QUEUE_PREFIX', { infer: true }),
-      concurrency: 5,
+      concurrency: this.config.get('QUEUE_CONCURRENCY', { infer: true }),
     });
     this.worker.on('error', (error) => this.logger.warn(`Worker error: ${error.message}`));
     this.worker.on('failed', (job, error) => {

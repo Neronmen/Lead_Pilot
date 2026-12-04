@@ -4,7 +4,7 @@ import https from 'node:https';
 import { isIP } from 'node:net';
 import type { EnrichmentData, EnrichmentProvider } from './enrichment.provider';
 import { extractPageMeta } from './html-meta';
-import { isPublicAddress } from './ip-guard';
+import { isPublicAddress } from '../common/net/address-policy';
 
 const MAX_BYTES = 256 * 1024;
 const MAX_REDIRECTS = 3;

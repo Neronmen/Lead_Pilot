@@ -7,6 +7,7 @@ import {
   type ListLeadsQuery,
 } from '@leadpilot/shared';
 import { DomainError } from '../common/errors/domain-error';
+import { personName } from '../common/person-name';
 import { EnrichmentService } from '../enrichment/enrichment.service';
 import type { Prisma } from '../generated/prisma/client';
 import { TenantPrisma } from '../prisma/tenant-prisma.service';
@@ -41,13 +42,10 @@ const LIST_INCLUDE = {
 
 type ListRow = Prisma.LeadGetPayload<{ include: typeof LIST_INCLUDE }>;
 
-const fullName = (first: string | null, last: string | null) =>
-  [first, last].filter(Boolean).join(' ') || null;
-
 function toItem(row: ListRow, submissions: number): LeadListItem {
   return {
     id: row.id,
-    name: fullName(row.firstName, row.lastName),
+    name: personName(row.firstName, row.lastName),
     email: row.email,
     phone: row.phone,
     company: row.company,
@@ -66,7 +64,7 @@ function toItem(row: ListRow, submissions: number): LeadListItem {
     possibleDuplicateOf: row.possibleDuplicateOf
       ? {
           id: row.possibleDuplicateOf.id,
-          name: fullName(row.possibleDuplicateOf.firstName, row.possibleDuplicateOf.lastName),
+          name: personName(row.possibleDuplicateOf.firstName, row.possibleDuplicateOf.lastName),
           email: row.possibleDuplicateOf.email,
         }
       : null,

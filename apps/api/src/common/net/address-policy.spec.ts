@@ -1,6 +1,7 @@
-import { isPublicAddress } from './ip-guard';
+import { isPublicAddress } from './address-policy';
+import { isPrivateAddress } from '../../actions/net-guard';
 
-describe('isPublicAddress (SSRF guard)', () => {
+describe('isPublicAddress (the one SSRF policy)', () => {
   it.each([
     '127.0.0.1',
     '127.255.255.254',
@@ -54,5 +55,25 @@ describe('isPublicAddress (SSRF guard)', () => {
     '::ffff:8.8.8.8',
   ])('allows %s', (address) => {
     expect(isPublicAddress(address)).toBe(true);
+  });
+});
+
+describe('one policy for enrichment and webhooks', () => {
+  // Each of these passed one of the two old, separate guards.
+  it.each([
+    '2001:0:4136:e378:8000:63bf:3fff:fdd2', // Teredo: was open to webhooks
+    '2001:db8::1', // documentation: was open to webhooks
+    '192.88.99.1', // 6to4 relay: was open to webhooks
+    'fec0::1', // old site-local: was open to enrichment
+    '[::1]', // bracketed, as in a URL
+    'fe80::1%eth0', // with a zone
+    '::7f00:1', // IPv4-compatible 127.0.0.1
+  ])('refuses %s', (address) => {
+    expect(isPublicAddress(address)).toBe(false);
+  });
+
+  it('webhooks and enrichment answer the same', () => {
+    for (const address of ['8.8.8.8', '10.0.0.1', '2001:db8::1', 'fec0::1', '2606:4700::1111'])
+      expect(isPrivateAddress(address)).toBe(!isPublicAddress(address));
   });
 });

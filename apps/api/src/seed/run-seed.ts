@@ -15,6 +15,7 @@ import { ConfigService } from '@nestjs/config';
 import { ActionsService } from '../actions/actions.service';
 import { AppModule } from '../app.module';
 import { configureApp } from '../app.setup';
+import { PROXY_HEADER } from '../common/proxy-gate';
 import { PipelineService } from '../pipeline/pipeline.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { DEMO_LEADS } from './demo-leads';
@@ -31,6 +32,8 @@ async function main(): Promise<void> {
   const address = app.getHttpServer().address() as { port: number };
   const base = `http://127.0.0.1:${address.port}`;
   const prisma = app.get(PrismaService);
+  // With PROXY_SECRET set the API only answers its own web proxy; the seed talks to it the same way.
+  const proxySecret = app.get(ConfigService).get<string>('PROXY_SECRET');
 
   async function call<T = Json>(
     path: string,
@@ -40,6 +43,7 @@ async function main(): Promise<void> {
       method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
       headers: {
         'Content-Type': 'application/json',
+        ...(proxySecret ? { [PROXY_HEADER]: proxySecret } : {}),
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
         ...(options.key ? { Authorization: `Bearer ${options.key}` } : {}),
       },

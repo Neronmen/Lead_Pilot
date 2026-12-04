@@ -8,6 +8,7 @@ import {
   ruleActionSchema,
 } from '@leadpilot/shared';
 import { DomainError } from '../common/errors/domain-error';
+import { personName } from '../common/person-name';
 import type { Env } from '../config/env.schema';
 import { CryptoService } from '../crypto/crypto.service';
 import { buildHotLeadEmail } from '../email/hot-lead-email';
@@ -255,10 +256,7 @@ export class ActionsService implements ActionExecutor, OnModuleInit {
         ) as string[])
       : [];
     const name =
-      [lead.firstName, lead.lastName].filter(Boolean).join(' ') ||
-      lead.email ||
-      lead.company ||
-      'New lead';
+      personName(lead.firstName, lead.lastName) ?? (lead.email || lead.company || 'New lead');
     const origin = this.config.get('WEB_ORIGIN', { infer: true }).replace(/\/$/, '');
     return {
       id: lead.id,

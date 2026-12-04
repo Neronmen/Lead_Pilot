@@ -51,6 +51,9 @@ export const envSchema = z
     // Runs the background workers (scoring pipeline, cleanup jobs) inside this API process.
     // "off" only queues jobs: tests use it, and a second process can do the work.
     QUEUE_WORKERS: z.enum(['on', 'off']).default('on'),
+    // Jobs each worker (pipeline, actions) runs at once in this process. Raise it with the database
+    // pool and the AI quota in mind; more processes with QUEUE_WORKERS=on also add capacity.
+    QUEUE_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(5),
     // Where company info comes from: "mock" (made-up, no network: the demo and tests) or
     // "website" (reads the lead's company homepage, public internet addresses only).
     ENRICHMENT_PROVIDER: z.enum(['mock', 'website']).default('mock'),
